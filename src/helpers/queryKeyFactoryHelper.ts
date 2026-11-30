@@ -116,6 +116,7 @@ export const queryKeys = {
   fieldObservationGisLayers: () => ['field_observation_gis_layers'] as const,
   explorerGisLegend: (layerId: string) => ['explorer_gis_legend', layerId] as const,
   ortofotoYears: () => ['ortofoto_years'] as const,
+  dataforsyningenToken: () => ['dataforsyningen_token'] as const,
   fieldObservationProjectLayers: (projectNo?: string) =>
     projectNo === undefined
       ? (['field_observation_project_layers'] as const)

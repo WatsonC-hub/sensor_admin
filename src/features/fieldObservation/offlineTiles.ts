@@ -19,15 +19,16 @@ import type {TileInfo, TileLayerOffline} from 'leaflet.offline';
  * Tiles are stored in IndexedDB by leaflet.offline (database "leaflet.offline").
  */
 
-// Public token, also used by Explorer's client.
-export const DATAFORSYNINGEN_TOKEN = 'eaca82e1cb411d78e841c7eba8ec1bbc';
-
-// The token is part of each tile's storage key: a new token orphans the stored tiles.
+/**
+ * Tile url without the token. Filled in, it is also the tile's storage key, so stored tiles
+ * survive a new token. The token (see useDataforsyningenToken) is added only when fetching.
+ */
 const LUFTFOTO_URL =
   'https://api.dataforsyningen.dk/orto_foraar_webm_DAF?service=WMTS&request=GetTile' +
   '&version=1.0.0&layer=orto_foraar_webm&style=default&format=image/jpeg' +
-  '&tilematrixset=DFD_GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}' +
-  `&token=${DATAFORSYNINGEN_TOKEN}`;
+  '&tilematrixset=DFD_GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}';
+
+const withToken = (url: string, token: string) => `${url}&token=${encodeURIComponent(token)}`;
 
 /** The WMTS has levels 0–20; above that Leaflet scales level 20 up. */
 const NATIVE_MAX_ZOOM = 20;
@@ -87,6 +88,14 @@ const loadStored = async (key: string) => {
  * enlarged. Drawn on a canvas so part of a coarser tile can be shown.
  */
 class LuftfotoLayer extends L.TileLayer {
+  /** Without a token (not loaded yet, or offline since start) only stored tiles are shown. */
+  private readonly token: string | null;
+
+  constructor(token: string | null) {
+    super(LUFTFOTO_URL, LUFTFOTO_OPTIONS);
+    this.token = token;
+  }
+
   override createTile(coords: L.Coords, done: L.DoneCallback): HTMLElement {
     const tile = document.createElement('canvas');
     const size = this.getTileSize();
@@ -137,9 +146,9 @@ class LuftfotoLayer extends L.TileLayer {
     const load = async () => {
       const key = storageKey(coords);
       if (await hasTile(key)) return draw(await loadStored(key), 'enhed');
-      if (navigator.onLine) {
+      if (navigator.onLine && this.token) {
         try {
-          return draw(await loadImage(this.getTileUrl(coords)), 'net');
+          return draw(await loadImage(withToken(this.getTileUrl(coords), this.token)), 'net');
         } catch {
           // Fall through to a coarser stored tile.
         }
@@ -167,8 +176,7 @@ const LUFTFOTO_OPTIONS: L.TileLayerOptions = {
   crossOrigin: true,
 };
 
-export const createLuftfotoLayer = (): L.TileLayer =>
-  new LuftfotoLayer(LUFTFOTO_URL, LUFTFOTO_OPTIONS);
+export const createLuftfotoLayer = (token: string | null): L.TileLayer => new LuftfotoLayer(token);
 
 /** One layer, only used to compute tile urls and storage keys; never added to a map. */
 let planner: TileLayerOffline | null = null;
@@ -260,7 +268,8 @@ export type PreviewTile = {url: string; left: number; top: number; size: number}
 export const detailPreview = (
   level: number,
   referenceZoom: number,
-  frame: number
+  frame: number,
+  token: string
 ): PreviewTile[] => {
   const scale = 2 ** (referenceZoom - level);
   const centre = L.CRS.EPSG3857.latLngToPoint(PREVIEW_SPOT, referenceZoom);
@@ -271,7 +280,7 @@ export const detailPreview = (
   for (let y = Math.floor(min.y / 256); y * 256 < max.y; y++) {
     for (let x = Math.floor(min.x / 256); x * 256 < max.x; x++) {
       tiles.push({
-        url: getTileUrl(LUFTFOTO_URL, {x, y, z: level}),
+        url: withToken(getTileUrl(LUFTFOTO_URL, {x, y, z: level}), token),
         left: (x * 256 - min.x) * scale,
         top: (y * 256 - min.y) * scale,
         size: 256 * scale,
@@ -281,12 +290,18 @@ export const detailPreview = (
   return tiles;
 };
 
-/** The tiles covering the plan's area at every zoom from its minZoom to `maxZoom`. */
-export const planTiles = (plan: DownloadPlan, maxZoom: number): TileInfo[] => {
+/**
+ * The tiles covering the plan's area at every zoom from its minZoom to `maxZoom`. Each is
+ * fetched with the token and stored under its url without it.
+ */
+export const planTiles = (plan: DownloadPlan, maxZoom: number, token: string): TileInfo[] => {
   const layer = getPlanner();
   const tiles: TileInfo[] = [];
   for (let zoom = plan.minZoom; zoom <= maxZoom; zoom++) {
-    tiles.push(...layer.getTileUrls(pixelBounds(plan.area, zoom), zoom));
+    for (const tile of layer.getTileUrls(pixelBounds(plan.area, zoom), zoom)) {
+      tile.url = withToken(tile.url, token);
+      tiles.push(tile);
+    }
   }
   return tiles;
 };
