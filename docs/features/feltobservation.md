@@ -9,8 +9,8 @@ schema.
 
 ## Backlog (started 2026-11-24)
 
-The open items in one list. Detail stays in the sections linked below; move an item out of here
-when it is done or decided.
+The open items in one list. Detail stays in the sections linked below; move an item out of here when
+it is done or decided.
 
 **Ideas and wishes**
 
@@ -18,8 +18,8 @@ when it is done or decided.
   choose **Spring over** for many fields. Idea:
   - the select box lists only the type's own fields;
   - **Spring over** and **Ekstra felt** become a button switch next to it, per field;
-  - an action for all remaining fields ("Spring over resten" / "Ekstra felt for resten"), so the user
-    still decides actively but doesn't have to click through every field.
+  - an action for all remaining fields ("Spring over resten" / "Ekstra felt for resten"), so the
+    user still decides actively but doesn't have to click through every field.
 - **Changes made outside the app must reach the devices.** Seen 2026-11-23: 450 feltobservationer
   deleted with SQL `DELETE` stayed on every device that had them cached, even after a sync. A hard
   delete leaves no `deleted_at` tombstone and no `version` bump, so `/changes` never reports it.
@@ -32,9 +32,9 @@ when it is done or decided.
     generation number per projekt or globally).
   - Also: a bulk delete in the app (e.g. per import or selection), so SQL isn't needed for cleanup.
 - **"Ryd lokale data" in the `⋮` menu.** Today the only fix for a stale device is clearing the
-  browser's site data with developer tools. A button that deletes the local copy and pulls everything
-  again, behind a confirmation dialog. It must warn about, or first send, rows not yet transferred
-  (`dirty`), so nothing captured offline is lost.
+  browser's site data with developer tools. A button that deletes the local copy and pulls
+  everything again, behind a confirmation dialog. It must warn about, or first send, rows not yet
+  transferred (`dirty`), so nothing captured offline is lost.
 - **Re-import without duplicates.** Users often seed feltobservationer from a layer they made in
   QGIS (e.g. points where a "Fosforprøve" must be taken). Later they add a few points to the same
   QGIS layer and import it again, and every old point is created a second time. Import should find
@@ -44,22 +44,22 @@ when it is done or decided.
   - fall back to matching on geometry (same or very close position, same type) when there is no
     stable id;
   - show the result before saving: N new, N already imported (skip, or update?), N changed;
-  - a GeoPackage exported from Field already carries `id` (uuid); importing that back could match
-    on it directly.
+  - a GeoPackage exported from Field already carries `id` (uuid); importing that back could match on
+    it directly.
 - **Quick photo point.** At a new place with nothing prepared, field people often just want a
   "general" point with a photo. Today that takes many presses. Idea: one button (e.g. a camera
   button on the map) that opens the camera, then creates a new point of the general type at the
-  current GPS position with the photo attached, and opens Rediger so the user only writes a note
-  and presses **Gem**. Open questions: which type (always `generel`, or the last used), and what to
-  do when the GPS accuracy is poor.
+  current GPS position with the photo attached, and opens Rediger so the user only writes a note and
+  presses **Gem**. Open questions: which type (always `generel`, or the last used), and what to do
+  when the GPS accuracy is poor.
 
 **Bugs**
 
 - [ ] **GeoPackage layer names.** In QGIS the layers show the table name, e.g. `generel_punkt`,
-  instead of a readable "Generel - punkt". The spec sets the type's name as the GeoPackage
-  `identifier`, but it lacks the geometry suffix and QGIS seems to name the layer by table. Check
-  what QGIS 4 reads, and set a readable name there (identifier with "- punkt/linje/flade", and/or
-  the layer name in `layer_styles`).
+      instead of a readable "Generel - punkt". The spec sets the type's name as the GeoPackage
+      `identifier`, but it lacks the geometry suffix and QGIS seems to name the layer by table.
+      Check what QGIS 4 reads, and set a readable name there (identifier with "- punkt/linje/flade",
+      and/or the layer name in `layer_styles`).
 
 **To verify**
 
@@ -83,8 +83,8 @@ when it is done or decided.
 **Needs thought** (see Fase 2 → Parked)
 
 - Should a feltobservation have a status?
-- Large shared context data (matrikler for a whole kommune); partly answered by the vector GIS
-  layer spike
+- Large shared context data (matrikler for a whole kommune); partly answered by the vector GIS layer
+  spike
 
 **Later** (see Distribution → Not now)
 
@@ -111,8 +111,8 @@ own `register` schema, the UI lives on its own route, and nothing else in Field 
   `src/features/fieldObservation/`, with its own Leaflet map. This is a deliberate exception to ADR
   0001, so the feature is easy to move or remove until the placement decision is made. It reuses
   Field's top bar (`NavBar`) and base-layer factories, but not `Overview`/`WindowManager`.
-- **Funktionsadgang `fieldObservations`** (added 2026-11-16, after the placement decision). A
-  column `field_observations` in `sensor_app.feature_flags`, per user or organisation, read through
+- **Funktionsadgang `fieldObservations`** (added 2026-11-16, after the placement decision). A column
+  `field_observations` in `sensor_app.feature_flags`, per user or organisation, read through
   `sensor_app.feature_flag_permissions` and sent by calypso-auth as `features.fieldObservations`.
   Off by default. It gates the route, the mode switcher and every `/field_observation` endpoint
   except `/ping`; it does not need IoT- or pejleboringsadgang.
@@ -146,10 +146,10 @@ own `register` schema, the UI lives on its own route, and nothing else in Field 
 6. On a bad connection, Auto pauses by itself; the icon turns orange and the popover says the
    connection is poor. Auto resumes by itself when the connection is good again, or the user presses
    **Overfør nu**. The user can also turn Auto off permanently.
-7. A layers icon in the top bar opens two tabs: **Baggrund** (Luftfoto, which can be downloaded
-   for offline use, Kort from Field, and Dataforsyningen's ortofoto with a choice of year) and **GIS-lag** (Explorer's
-   GIS layer catalog, grouped as in Explorer, turned on and off with checkboxes). The choices are
-   remembered on the device.
+7. A layers icon in the top bar opens two tabs: **Baggrund** (Luftfoto, which can be downloaded for
+   offline use, Kort from Field, and Datafordeler's ortofoto with a choice of year) and **GIS-lag**
+   (Explorer's GIS layer catalog, grouped as in Explorer, turned on and off with checkboxes). The
+   choices are remembered on the device.
 8. A colleague's device pulls the new feltobservation on its next overførsel and shows it.
 
 ## Rules and edge cases
@@ -276,25 +276,30 @@ own `register` schema, the UI lives on its own route, and nothing else in Field 
   viewport instead of tiles, which suits GC2/MapServer.
 - **Kortlag panel** (`LayerPanel.tsx`, 2026-11-16): on desktop a panel docked beside the map that
   stays open while you work; on a phone full screen with a close button. Three sections:
-  Baggrundskort, **På kortet** (shown projektlag, then GIS layers top first, each with
-  synlighed (0–100 %), Flyt op/ned and its GC2 legend from `/explorer/gc2/api/v1/legend/html/watsonc`),
-  and **Tilføj lag** (search over layer and group names, Explorer's groups collapsed with
-  "on/total", the projekt's projektlag first). Offline, the GIS layers are marked as not shown.
+  Baggrundskort, **På kortet** (shown projektlag, then GIS layers top first, each with synlighed
+  (0–100 %), Flyt op/ned and its GC2 legend from `/explorer/gc2/api/v1/legend/html/watsonc`), and
+  **Tilføj lag** (search over layer and group names, Explorer's groups collapsed with "on/total",
+  the projekt's projektlag first). Offline, the GIS layers are marked as not shown.
 - **Zoom til projekt** (2026-11-17): picking a projekt in the projekt field zooms the map to its
   extent (its feltobservationer plus its shown projektlag, max zoom 17), once that data has loaded.
   The projekt restored from the device on page load does not move the map. A button in the map
   controls on the left zooms to the projekt again; it is hidden when the projekt has no geometry.
 - `/explorer` is a same-origin proxy to `https://explorer.watsonc.dk`, so no CORS is needed. **It
   only exists in the vite dev server; production needs the same rule in front of Field.**
-- The ortofoto is tiled WMS straight from Dataforsyningen (`orto_foraar_DAF`, layer
-  `geodanmark_<year>_12_5cm`), as Explorer does it. The URL and token are copied from Explorer,
-  which has no endpoint for its background maps yet. Explorer's vector background map is left out.
+- The ortofoto is tiled WMS straight from Datafordeler
+  (`wms.datafordeler.dk/GeoDanmarkOrto/orto_foraar`, layer `geodanmark_<year>_12_5cm`). Explorer's
+  vector background map is left out.
+- **Datafordeler key** (2026-12-01): luftfoto and ortofoto send `apikey=` with a key the API serves
+  at `/field_observation/datafordeler-token`, read from AWS Secrets Manager
+  (`calypso/api/auth/datafordeler`, field `API_KEY`). The browser sends it to Datafordeler, so it is
+  not secret from users. Dataforsyningen (`api.dataforsyningen.dk`) was dropped when it changed its
+  keys and its services stopped answering; parts of it may only return in Q1 2027.
 - **Luftfoto** (2026-11-17), the default baggrundskort: the newest ortofoto as WMTS tiles
-  (`orto_foraar_webm_DAF`, web mercator), which can be downloaded for offline use. In Kortlag,
-  "Hent det viste område" fetches the area on screen into IndexedDB (`leaflet.offline`): the 4
-  zoom levels above the view plus levels down to a chosen Detaljeniveau, each previewed at a fixed
-  street in Aarhus with parked cars so the detail can be judged by known sizes. A tile that is not
-  stored and cannot be fetched is drawn from the nearest stored coarser tile, enlarged. Older
+  (Datafordeler `orto_foraar_webm`, web mercator), which can be downloaded for offline use. In
+  Kortlag, "Hent det viste område" fetches the area on screen into IndexedDB (`leaflet.offline`):
+  the 4 zoom levels above the view plus levels down to a chosen Detaljeniveau, each previewed at a
+  fixed street in Aarhus with parked cars so the detail can be judged by known sizes. A tile that is
+  not stored and cannot be fetched is drawn from the nearest stored coarser tile, enlarged. Older
   years stay WMS-only ("Ortofoto, alle årgange") and cannot be downloaded. Debug:
   `localStorage.luftfotoDebug = '1'` labels each tile with its source.
 - The rest of Field's offline behaviour is unchanged.
@@ -345,7 +350,9 @@ tools in Field can take some of that work over.
 - **No "planned → done" flow and no status column (yet).** A prepared feature is just a
   feltobservation of a given observationstype. The type decides which fields it has, and the
   fieldwork fills them in.
-- **Links between feltobservationer only as relation typefelter** (see Feltgrupper og relationer). No `parent_id` and no link table. A sample point and its area are still two independent feltobservationer.
+- **Links between feltobservationer only as relation typefelter** (see Feltgrupper og relationer).
+  No `parent_id` and no link table. A sample point and its area are still two independent
+  feltobservationer.
 - **One create function, two input methods.**
   - Desktop: Geoman, clicking to draw points, lines and polygons, and its edit mode to move points
     and corners.
@@ -358,9 +365,9 @@ tools in Field can take some of that work over.
   - Kinds: text, number, select, boolean, date.
   - A select's `options` are `[{value, label}]` (decided 2026-11-18): `value` is stored in
     `properties`, `label` is shown in the dropdown and in Vis. Options are append-only like
-    typefelter: a value never changes and is never reused, but its label can be renamed.
-    Import matches either the value or the label. (`register_option_labels.sql` converted the
-    old string lists, keeping each string as both value and label.)
+    typefelter: a value never changes and is never reused, but its label can be renamed. Import
+    matches either the value or the label. (`register_option_labels.sql` converted the old string
+    lists, keeping each string as both value and label.)
   - Field builds the form and the zod validation from the definition at runtime. The server
     validates `properties` against the same definition.
   - A type that needs something special (e.g. boreprofiler with layers) can later get its own
@@ -378,27 +385,49 @@ tools in Field can take some of that work over.
   - The server accepts archived keys and rejects unknown ones.
 
 ### Feltgrupper og relationer (decided 2026-11-12)
-Two new kinds of typefelt, both stored in `properties`. No new tables for the data, so overførsel, history and LWW are unchanged.
 
-- **Feltgruppe (`kind: "group"`):** a repeatable sub-form, defined once in `register.field_group` and referenced by key from any type's typefelt. The value is a list of rows, e.g. `"geologi": [{"bund_mut": 0.5, "jordtype": "Muld"}, {"bund_mut": 1.0, "jordtype": "Sand"}]`.
-  - The server copies the group's fields into the types it sends, so the device needs no extra table.
-  - The group's fields follow the typefelt rules (append-only, `archived`). Changing a group changes every type that uses it.
+Two new kinds of typefelt, both stored in `properties`. No new tables for the data, so overførsel,
+history and LWW are unchanged.
+
+- **Feltgruppe (`kind: "group"`):** a repeatable sub-form, defined once in `register.field_group`
+  and referenced by key from any type's typefelt. The value is a list of rows, e.g.
+  `"geologi": [{"bund_mut": 0.5, "jordtype": "Muld"}, {"bund_mut": 1.0, "jordtype": "Sand"}]`.
+  - The server copies the group's fields into the types it sends, so the device needs no extra
+    table.
+  - The group's fields follow the typefelt rules (append-only, `archived`). Changing a group changes
+    every type that uses it.
   - Option: `increasing` on a number field: the value must grow from row to row.
   - **Nothing is required** (decided 2026-11-12): a feltobservation may be prepared and filled in
     later, so validation only checks that what is entered is valid. `min_items` was tried and
     removed (`register_no_required.sql`). Whether a feltobservation is complete belongs to the
     parked status question, not to validation.
-- **Geologi** is the first feltgruppe. Each row is one layer, top down, and stores the **bottom of the layer in m u.t.** (meters under terrain). The top is the bottom of the row above, or 0 for the first row. "Sand all the way to 1 m" is one row with 1.0; "muld to 0.5, then sand to 1.0" is 0.5 muld and 1.0 sand. The form shows each row's interval (0–0,5 m, 0,5–1 m). Used by Fosforprøve and Boreprofil (not Kulstofprøve).
-- **Relation (`kind: "relation"`, `target_types`: schema_keys):** holds another feltobservation's id, on the side that has many. A dræn/ledning points to its one brønd; the brønd's list of ledninger is computed on the device.
-  - The database does not enforce the reference, and the server only checks that the value is a uuid: the target may not have reached the server yet. A missing target shows as "Ukendt eller slettet".
-  - A new line whose end is within 2 m of a brønd is connected to it automatically. Geoman snaps to the brønd on desktop; on mobile, Tilføj punkt snaps to a point within 24 px of the crosshair.
-  - A link table (`field_observation_link`) is only for a relationship that needs data of its own, or is many-to-many with no natural owner.
-- **Direction of a line is computed, never stored:** from the end nearest its brønd to the far end, shown as e.g. "NØ (47°)". Without a brønd, from the first to the last point drawn.
-- **Explorer/QGIS** will need published views that unpack groups (`jsonb_array_elements`, with fra/til by a running sum) and relations. Not built yet.
+- **Geologi** is the first feltgruppe. Each row is one layer, top down, and stores the **bottom of
+  the layer in m u.t.** (meters under terrain). The top is the bottom of the row above, or 0 for the
+  first row. "Sand all the way to 1 m" is one row with 1.0; "muld to 0.5, then sand to 1.0" is 0.5
+  muld and 1.0 sand. The form shows each row's interval (0–0,5 m, 0,5–1 m). Used by Fosforprøve and
+  Boreprofil (not Kulstofprøve).
+- **Relation (`kind: "relation"`, `target_types`: schema_keys):** holds another feltobservation's
+  id, on the side that has many. A dræn/ledning points to its one brønd; the brønd's list of
+  ledninger is computed on the device.
+  - The database does not enforce the reference, and the server only checks that the value is a
+    uuid: the target may not have reached the server yet. A missing target shows as "Ukendt eller
+    slettet".
+  - A new line whose end is within 2 m of a brønd is connected to it automatically. Geoman snaps to
+    the brønd on desktop; on mobile, Tilføj punkt snaps to a point within 24 px of the crosshair.
+  - A link table (`field_observation_link`) is only for a relationship that needs data of its own,
+    or is many-to-many with no natural owner.
+- **Direction of a line is computed, never stored:** from the end nearest its brønd to the far end,
+  shown as e.g. "NØ (47°)". Without a brønd, from the first to the last point drawn.
+- **Explorer/QGIS** will need published views that unpack groups (`jsonb_array_elements`, with
+  fra/til by a running sum) and relations. Not built yet.
 
 ### Compass on the position dot
-- A **Vis retning** button (touch devices only) turns on a cone on the position dot that turns with the phone, from `DeviceOrientationEvent` (`deviceorientationabsolute` on Android, `webkitCompassHeading` on iOS, which asks permission on the tap).
-- The phone's compass is magnetic; steel nearby (cars, well lids, pipes) can be off by 10–20°. It is for orientation, not surveying.
+
+- A **Vis retning** button (touch devices only) turns on a cone on the position dot that turns with
+  the phone, from `DeviceOrientationEvent` (`deviceorientationabsolute` on Android,
+  `webkitCompassHeading` on iOS, which asks permission on the tap).
+- The phone's compass is magnetic; steel nearby (cars, well lids, pipes) can be off by 10–20°. It is
+  for orientation, not surveying.
 
 ### Import
 
@@ -430,38 +459,96 @@ Two new kinds of typefelt, both stored in `properties`. No new tables for the da
   Until then, revisions are made in Field, or you delete and re-import before fieldwork starts.
 
 ### Projektlag (decided 2026-11-12)
-Reference layers for one projekt (a projekt area, old drawings), shown on the map but never registered. This settles the earlier "static context data" question: they are not feltobservationer.
 
-- **Data:** `register.project_layer` (name, `project_no` NOT NULL, Leaflet style as jsonb, soft delete) and `register.project_layer_feature` (geometry in 25832 and the file's columns as `properties`). Script: `register_projektlag.sql`.
-- **Upload:** the import flow, choosing **Projektlag (kun til visning)** in step 2: projekt (required), name and colour. No type and no column mapping. `POST /field_observation/layers`.
-- **Style:** one Leaflet path style per layer. A GeoPackage saved from QGIS carries its style in `layer_styles`; the first symbol of its SLD (fill, outline, width, opacity) is used unless the user picks a colour. Rule-based and categorised QGIS styles are not translated. KML styles are not read yet.
+Reference layers for one projekt (a projekt area, old drawings), shown on the map but never
+registered. This settles the earlier "static context data" question: they are not feltobservationer.
+
+- **Data:** `register.project_layer` (name, `project_no` NOT NULL, Leaflet style as jsonb, soft
+  delete) and `register.project_layer_feature` (geometry in 25832 and the file's columns as
+  `properties`). Script: `register_projektlag.sql`.
+- **Upload:** the import flow, choosing **Projektlag (kun til visning)** in step 2: projekt
+  (required), name and colour. No type and no column mapping. `POST /field_observation/layers`.
+- **Style:** one Leaflet path style per layer. A GeoPackage saved from QGIS carries its style in
+  `layer_styles`; the first symbol of its SLD (fill, outline, width, opacity) is used unless the
+  user picks a colour. Rule-based and categorised QGIS styles are not translated. KML styles are not
+  read yet.
 - **Rights:** everyone with edit rights on the projekt can upload and delete; view rights to see.
-- **Loading:** only for the projekt chosen in the projekt field (`GET /field_observation/layers?project_no=`). Stored on the device (Dexie), so they show offline once fetched. No overførsel, LWW or history: they are written online only.
-- **Map:** a **Projektlag** tab in the layer menu with a checkbox per layer (shown unless hidden, remembered on the device) and delete. Drawn above Explorer's GIS layers and below the feltobservationer, not clickable.
-- **Order** (decided 2026-11-19, from field feedback): under **På kortet**, up and down arrows move a projektlag among the other projektlag; they stay above the GIS layers. The order is remembered per device, not shared on the projekt. A new projektlag is drawn on top.
+- **Loading:** only for the projekt chosen in the projekt field
+  (`GET /field_observation/layers?project_no=`). Stored on the device (Dexie), so they show offline
+  once fetched. No overførsel, LWW or history: they are written online only.
+- **Map:** a **Projektlag** tab in the layer menu with a checkbox per layer (shown unless hidden,
+  remembered on the device) and delete. Drawn above Explorer's GIS layers and below the
+  feltobservationer, not clickable.
+- **Order** (decided 2026-11-19, from field feedback): under **På kortet**, up and down arrows move
+  a projektlag among the other projektlag; they stay above the GIS layers. The order is remembered
+  per device, not shared on the projekt. A new projektlag is drawn on top.
 
 ### Vis og Rediger (decided 2026-11-12)
-- Clicking a feltobservation opens **Vis**: a compact read-only view (typefelter as label–value, geologi as a small Fra–til table, relations as links, direction, connected feltobservationer, ekstra felter from import, and photo thumbnails). On mobile it is a sheet over the lower part of the map.
-- **Rediger** is the form. A Vis/Rediger switch in the window's header changes between them; switching to Vis with unsaved changes asks first.
-- **Redigeringstilstand:** a pencil button on the map. When on, clicks open straight into Rediger (useful for preparation at the desk). Remembered on the device; off by default. Placed on the map for now; the UI overhaul will decide its final place.
-- A new feltobservation is always in Rediger, and **photos can be added before the first save**. Photos picked in Rediger are kept in the form and saved with **Gem**. Already saved photos: comment and delete still apply at once.
+
+- Clicking a feltobservation opens **Vis**: a compact read-only view (typefelter as label–value,
+  geologi as a small Fra–til table, relations as links, direction, connected feltobservationer,
+  ekstra felter from import, and photo thumbnails). On mobile it is a sheet over the lower part of
+  the map.
+- **Rediger** is the form. A Vis/Rediger switch in the window's header changes between them;
+  switching to Vis with unsaved changes asks first.
+- **Redigeringstilstand:** a pencil button on the map. When on, clicks open straight into Rediger
+  (useful for preparation at the desk). Remembered on the device; off by default. Placed on the map
+  for now; the UI overhaul will decide its final place.
+- A new feltobservation is always in Rediger, and **photos can be added before the first save**.
+  Photos picked in Rediger are kept in the form and saved with **Gem**. Already saved photos:
+  comment and delete still apply at once.
 - **Gem saves everything and closes the window**: the user is most likely done and back on the map.
 
 ### Projekt vælges én gang (decided 2026-11-12)
-- The projekt chosen in the projekt field on the map is the projekt of every new feltobservation. The window has no Projekt field then; its title shows where it lands ("Ny feltobservation · 1234"). A technician who wants another projekt switches the map to it anyway, to see what is already registered there.
-- Only when no projekt is chosen, or the user can't edit the chosen one, does the window show the Projekt field, with the warning that without a projekt only the creator can see it.
+
+- The projekt chosen in the projekt field on the map is the projekt of every new feltobservation.
+  The window has no Projekt field then; its title shows where it lands ("Ny feltobservation ·
+  1234"). A technician who wants another projekt switches the map to it anyway, to see what is
+  already registered there.
+- Only when no projekt is chosen, or the user can't edit the chosen one, does the window show the
+  Projekt field, with the warning that without a projekt only the creator can see it.
 - Vis leaves out the Projekt row when it is the chosen projekt.
-- **Flyt til andet projekt** is a rare action, in the **Flyt** menu in Rediger next to **Flyt på kortet**: pick one of the projekter the user can edit. The feltobservation then leaves the map; a toast offers **Vis projekt**. The server checks edit rights on both projekter as before.
+- **Flyt til andet projekt** is a rare action, in the **Flyt** menu in Rediger next to **Flyt på
+  kortet**: pick one of the projekter the user can edit. The feltobservation then leaves the map; a
+  toast offers **Vis projekt**. The server checks edit rights on both projekter as before.
 - Intern note is the last field in the form.
 
 ### Kortstil og signaturforklaring (decided 2026-11-12)
-- **Style is data on the type:** `observation_type.style` (jsonb, script `register_style.sql`) with `icon`, `color`, optional `weight`/`dashArray`/`fillOpacity` for lines and flader, and `rules`.
-- **Rules:** the first rule that matches sets colour and/or icon. A rule tests one typefelt with `equals`, `empty` or `notEmpty`, and has a `label` for the signaturforklaring. Example: Fosforprøve (and Kulstofprøve) is red by default ("Ikke udtaget") and green when `proeve_udtaget` is true.
-- **Points** are a round badge in the colour with the icon in white. Not overført: a dashed orange ring. Lines and flader keep their colour; not overført is drawn dotted.
-- **Lines and flader read as feltobservationer** (decided 2026-11-18): a white outline under them, like the white ring on a point badge, and a smaller badge with the type's icon, halfway along a line or inside a flade (the middle of its widest stretch, so concave shapes and holes work). The badge opens the feltobservation like the shape does and gets the dashed orange ring when not overført. Outline and badge are hidden while the geometry is edited. In the signaturforklaring, line and flade swatches carry a mini badge (a white outline can't be seen on its white background).
-- **Icons are a fixed library** of local files in `public/fieldObservation/icons`, with a strict standard (24×24 viewBox, single-colour filled paths, no styles or scripts; see the README there). They are recoloured with a CSS mask, so the SVG is never inlined, and they are precached for offline use. Most come from Material Icons; soil, manhole and borehole are drawn.
-- **Signaturforklaring:** a button at the bottom left opens a panel with each type on the map (icon or line/flade, name, count) and, under it, each rule variant. Checkboxes hide a type or a single variant (e.g. show only fosforprøver not yet taken). Projektlag for the chosen projekt are listed too, sharing their checkboxes with the layer menu. Hidden choices are remembered on the device. The panel scrolls, so a long list works on a phone. To show just one thing fast (decided 2026-11-23): a double tap on a row shows only that row within its group (Feltobservationer or Projektlag) and hides the rest of the group; on a variant it shows only that variant of that type. Each group heading has a tri-state checkbox that shows or hides the whole group. Both only change what is in the legend now; choices for other projekter's types and projektlag are kept.
-- **Labels** (decided 2026-11-19, from field feedback): only some types need a name on the map, so the type says which typefelt is its label: `style.labelField` (script `register_label.sql`). Only text, number and select typefelter give a label; no `labelField` or an empty value means no label. For now only Fosforprøve and Kulstofprøve have one: their typefelt **Navn** (`navn`, added to the database by hand earlier). Labels are drawn to the right of the badge (on a line or flade, of its small badge) from zoom 16, and hidden further out.
+
+- **Style is data on the type:** `observation_type.style` (jsonb, script `register_style.sql`) with
+  `icon`, `color`, optional `weight`/`dashArray`/`fillOpacity` for lines and flader, and `rules`.
+- **Rules:** the first rule that matches sets colour and/or icon. A rule tests one typefelt with
+  `equals`, `empty` or `notEmpty`, and has a `label` for the signaturforklaring. Example:
+  Fosforprøve (and Kulstofprøve) is red by default ("Ikke udtaget") and green when `proeve_udtaget`
+  is true.
+- **Points** are a round badge in the colour with the icon in white. Not overført: a dashed orange
+  ring. Lines and flader keep their colour; not overført is drawn dotted.
+- **Lines and flader read as feltobservationer** (decided 2026-11-18): a white outline under them,
+  like the white ring on a point badge, and a smaller badge with the type's icon, halfway along a
+  line or inside a flade (the middle of its widest stretch, so concave shapes and holes work). The
+  badge opens the feltobservation like the shape does and gets the dashed orange ring when not
+  overført. Outline and badge are hidden while the geometry is edited. In the signaturforklaring,
+  line and flade swatches carry a mini badge (a white outline can't be seen on its white
+  background).
+- **Icons are a fixed library** of local files in `public/fieldObservation/icons`, with a strict
+  standard (24×24 viewBox, single-colour filled paths, no styles or scripts; see the README there).
+  They are recoloured with a CSS mask, so the SVG is never inlined, and they are precached for
+  offline use. Most come from Material Icons; soil, manhole and borehole are drawn.
+- **Signaturforklaring:** a button at the bottom left opens a panel with each type on the map (icon
+  or line/flade, name, count) and, under it, each rule variant. Checkboxes hide a type or a single
+  variant (e.g. show only fosforprøver not yet taken). Projektlag for the chosen projekt are listed
+  too, sharing their checkboxes with the layer menu. Hidden choices are remembered on the device.
+  The panel scrolls, so a long list works on a phone. To show just one thing fast (decided
+  2026-11-23): a double tap on a row shows only that row within its group (Feltobservationer or
+  Projektlag) and hides the rest of the group; on a variant it shows only that variant of that type.
+  Each group heading has a tri-state checkbox that shows or hides the whole group. Both only change
+  what is in the legend now; choices for other projekter's types and projektlag are kept.
+- **Labels** (decided 2026-11-19, from field feedback): only some types need a name on the map, so
+  the type says which typefelt is its label: `style.labelField` (script `register_label.sql`). Only
+  text, number and select typefelter give a label; no `labelField` or an empty value means no label.
+  For now only Fosforprøve and Kulstofprøve have one: their typefelt **Navn** (`navn`, added to the
+  database by hand earlier). Labels are drawn to the right of the badge (on a line or flade, of its
+  small badge) from zoom 16, and hidden further out.
 
 ### Parked, needs more thought
 
@@ -473,8 +560,8 @@ Reference layers for one projekt (a projekt area, old drawings), shown on the ma
 ### GIS layers as vector data, offline (spike 2026-11-23, generalized 2026-11-24)
 
 An Explorer GIS layer can be kept on the device for the projekt's area, like a projektlag. Tried
-first with **Matrikler** (`datagrundlag.matrikel_lodflade`, added to Explorer's datagrundlag sync for
-this; calypso-explorer PR #1), then made to work for every layer that has features.
+first with **Matrikler** (`datagrundlag.matrikel_lodflade`, added to Explorer's datagrundlag sync
+for this; calypso-explorer PR #1), then made to work for every layer that has features.
 
 - **Which layers:** every GIS layer that isn't a raster, a cascaded WMS (GC2 `wmssource` or
   `bitmapsource`), or tagged **`no-wfs`** in GC2. `no-wfs` is the opt-out for a layer that is too
@@ -482,30 +569,29 @@ this; calypso-explorer PR #1), then made to work for every layer that has featur
   (WFS-style). It is set in GC2's tag editor; no code change. The rest stay WMS, online only.
 - **Through our own API, not GC2's:** python_api reads GC2's layer registry
   (`settings.geometry_columns_view`) and the layer tables in the watsonc database directly
-  (`app/field_observation/gis_layers.py`), so the format Field gets is ours, whatever GC2 does
-  with its own APIs. Both endpoints need login and the fieldObservations flag:
-  - `GET /field_observation/gis-layers`: the layer list (same rule as Explorer's catalog: GC2
-    layers in `explorer` and `datagrundlag` tagged `gis`), with `offline` and, for offline
-    layers, the GC2 classes turned into Leaflet styles. Field uses it instead of Explorer's
-    catalog; Explorer is not changed. WMS and the signaturforklaring still go through Explorer's
-    `/gc2` proxy.
+  (`app/field_observation/gis_layers.py`), so the format Field gets is ours, whatever GC2 does with
+  its own APIs. Both endpoints need login and the fieldObservations flag:
+  - `GET /field_observation/gis-layers`: the layer list (same rule as Explorer's catalog: GC2 layers
+    in `explorer` and `datagrundlag` tagged `gis`), with `offline` and, for offline layers, the GC2
+    classes turned into Leaflet styles. Field uses it instead of Explorer's catalog; Explorer is not
+    changed. WMS and the signaturforklaring still go through Explorer's `/gc2` proxy.
   - `GET /field_observation/gis-layers/{layer_id}/features?bbox=minLon,minLat,maxLon,maxLat`: the
-    features in the bbox (at most 1° a side), cut to it, with only the columns the class
-    expressions read, 6 decimals (~0.1 m), at most 20,000 (`truncated`), 60 s statement timeout.
+    features in the bbox (at most 1° a side), cut to it, with only the columns the class expressions
+    read, 6 decimals (~0.1 m), at most 20,000 (`truncated`), 60 s statement timeout.
 - **How:** when such a layer is on in Kortlag and a projekt is chosen, Field fetches its features
-  for the projekt's extent plus 500 m (`ST_Intersection`, so a kommune or an indvindingsopland
-  stays small). It stores
-  them in Dexie (`vectorLayers`, one record per layer and projekt) with the layer's style at the
-  time. The map draws them on one canvas in the GIS pane instead of the layer's WMS. Saving is
-  automatic: a layer that is on is saved for the projekt. It is fetched again once a day, when the
-  projekt's extent grows, on **Hent igen** (the layer's settings in "På kortet"), and on **Overfør
-  nu**.
-- **Styling:** the API turns each GC2 class into a Leaflet style; Field gives each feature the
-  first class whose MapServer expression matches its properties (`vectorStyle.ts`), as GC2 draws it (`[col]==1`, `"[col]"=="tekst"`, AND/OR/NOT, `<`, `>`). A class with
-  an expression Field can't read makes unmatched features use the first class instead of
-  disappearing. Fill and outline come from the class's `styles` (polygon: `color` + `opacity` is
-  the fill, `outlinecolor` + `width` the outline); points are circle markers of half the GC2
-  `size`. A hatch fill is drawn as a light fill. The layer's Synlighed slider scales the opacity.
+  for the projekt's extent plus 500 m (`ST_Intersection`, so a kommune or an indvindingsopland stays
+  small). It stores them in Dexie (`vectorLayers`, one record per layer and projekt) with the
+  layer's style at the time. The map draws them on one canvas in the GIS pane instead of the layer's
+  WMS. Saving is automatic: a layer that is on is saved for the projekt. It is fetched again once a
+  day, when the projekt's extent grows, on **Hent igen** (the layer's settings in "På kortet"), and
+  on **Overfør nu**.
+- **Styling:** the API turns each GC2 class into a Leaflet style; Field gives each feature the first
+  class whose MapServer expression matches its properties (`vectorStyle.ts`), as GC2 draws it
+  (`[col]==1`, `"[col]"=="tekst"`, AND/OR/NOT, `<`, `>`). A class with an expression Field can't
+  read makes unmatched features use the first class instead of disappearing. Fill and outline come
+  from the class's `styles` (polygon: `color` + `opacity` is the fill, `outlinecolor` + `width` the
+  outline); points are circle markers of half the GC2 `size`. A hatch fill is drawn as a light fill.
+  The layer's Synlighed slider scales the opacity.
 - **In Kortlag:** in "Tilføj lag" a small **Offline** chip marks the layers that can be saved. In
   "På kortet" each GIS layer shows a green pin when saved (tooltip: projekt, number of objekter,
   when fetched), a spinner while it is fetched, a warning when fetching failed (the saved copy is
@@ -518,17 +604,17 @@ this; calypso-explorer PR #1), then made to work for every layer that has featur
 - **Numbers** from the spike (matrikler through GC2's SQL API with two columns, 6+ decimals; the
   proxy gzips). The API sends fewer decimals and only styling columns:
 
-  | Area | Features | JSON | On the wire | Time |
-  |---|---|---|---|---|
-  | Land, 2 × 2 km | 318 | 0.2 MB | 0.04 MB | 1.3 s |
-  | Landsby og mark, 3 × 3 km | 1,324 | 0.7 MB | 0.16 MB | 2.0 s |
-  | By, 2.5 × 2.8 km (Aarhus C) | 4,388 | 2.4 MB | 0.5 MB | 3.6 s |
-  | Storby, 5 × 5 km (Nørrebro) | 15,450 | 7.9 MB | 1.7 MB | 11.4 s |
+  | Area                        | Features | JSON   | On the wire | Time   |
+  | --------------------------- | -------- | ------ | ----------- | ------ |
+  | Land, 2 × 2 km              | 318      | 0.2 MB | 0.04 MB     | 1.3 s  |
+  | Landsby og mark, 3 × 3 km   | 1,324    | 0.7 MB | 0.16 MB     | 2.0 s  |
+  | By, 2.5 × 2.8 km (Aarhus C) | 4,388    | 2.4 MB | 0.5 MB      | 3.6 s  |
+  | Storby, 5 × 5 km (Nørrebro) | 15,450   | 7.9 MB | 1.7 MB      | 11.4 s |
 
 - **Not yet:** labels and clicking a feature (needs more columns than styling); more than 20,000
   features are cut off; a projekt with no feltobservationer or projektlag has no extent, so nothing
-  is fetched; vector layers share one canvas, so their order against WMS layers isn't kept. The
-  "GIS layer" rule (tag `gis`, two schemas) is now in both Explorer and python_api.
+  is fetched; vector layers share one canvas, so their order against WMS layers isn't kept. The "GIS
+  layer" rule (tag `gis`, two schemas) is now in both Explorer and python_api.
 - **Noticed:** GC2's meta API (`/gc2/api/v1/meta`) returns a cascaded layer's `wmssource`, which for
   DHM Skyggekort holds a Dataforsyningen token, readable by anyone through Explorer's proxy.
 
@@ -536,33 +622,34 @@ this; calypso-explorer PR #1), then made to work for every layer that has featur
 
 ### Why
 
-Colleagues work with the feltobservationer in QGIS afterwards, for example to make maps and
-reports. They have no database access, so QGIS can't read the `register` tables or views directly.
-They get **one GeoPackage per projekt** with the projekt's feltobservationer as ordinary, styled
-QGIS layers, read-only.
+Colleagues work with the feltobservationer in QGIS afterwards, for example to make maps and reports.
+They have no database access, so QGIS can't read the `register` tables or views directly. They get
+**one GeoPackage per projekt** with the projekt's feltobservationer as ordinary, styled QGIS layers,
+read-only.
 
 ### Decisions
 
 - **Internal use first.** The goal is QGIS for Watsonc's own staff. Customers and other data
   platforms come later and may need other channels (published views in GC2, an API with tokens).
 - **Two steps, one build function:**
-  1. **Now:** a **Hent som GeoPackage** button in Field for the chosen projekt. The file is built
-     on request and downloaded.
-  2. **Later:** a QGIS plugin. It logs in to our system, lists the user's projekter, and fetches
-     the chosen projekt's file. The API checks rights and answers with a pre-signed S3 URL that is
-     valid for a few minutes, so S3 stays private and users need no AWS keys. **Hent seneste**
-     downloads a new copy to a local folder and reloads the layers. A local copy is used instead of
-     reading the file over HTTP (`/vsicurl/`), because GDAL caches what it reads and doesn't notice
-     a replaced file, and the file could be replaced in the middle of a read. The local copy also
-     works offline.
+  1. **Now:** a **Hent som GeoPackage** button in Field for the chosen projekt. The file is built on
+     request and downloaded.
+  2. **Later:** a QGIS plugin. It logs in to our system, lists the user's projekter, and fetches the
+     chosen projekt's file. The API checks rights and answers with a pre-signed S3 URL that is valid
+     for a few minutes, so S3 stays private and users need no AWS keys. **Hent seneste** downloads a
+     new copy to a local folder and reloads the layers. A local copy is used instead of reading the
+     file over HTTP (`/vsicurl/`), because GDAL caches what it reads and doesn't notice a replaced
+     file, and the file could be replaced in the middle of a read. The local copy also works
+     offline.
 - **Read-only.** Feltobservationer are still written only through Field (ADR 0002). Editing from
   QGIS is parked (see below).
-- **Flattening in Python, not in database views.** One module in `python_api` reads the types and the
-  projekt's rows and writes the layers with `pyogrio` (already used by import). No SQL script, and
-  nothing to regenerate when a type changes. GC2 views can later be generated from the same module.
-- **Few new points from QGIS go through import.** If a colleague finds a missing point while
-  working in QGIS, they draw it in a layer with the same columns, save it as a GeoPackage and
-  import it in Field. Import pre-matches columns to typefelter by key or label (`autoMapping` in
+- **Flattening in Python, not in database views.** One module in `python_api` reads the types and
+  the projekt's rows and writes the layers with `pyogrio` (already used by import). No SQL script,
+  and nothing to regenerate when a type changes. GC2 views can later be generated from the same
+  module.
+- **Few new points from QGIS go through import.** If a colleague finds a missing point while working
+  in QGIS, they draw it in a layer with the same columns, save it as a GeoPackage and import it in
+  Field. Import pre-matches columns to typefelter by key or label (`autoMapping` in
   `importMapping.ts`), so the export's column names make the mapping automatic. Normally, new
   feltobservationer are made in Field.
 
@@ -573,8 +660,9 @@ QGIS layers, read-only.
   - intern note;
   - soft-deleted rows;
   - the history table.
-  
+
   Feltobservationer without a projekt can't be in a projekt file anyway.
+
 - **One layer per observationstype and geometry type.** A QGIS layer holds one geometry type.
   - Table name: the type's `schema_key`. `_punkt`, `_linje` or `_flade` is added only when the type
     has more than one geometry type in the projekt (e.g. `generel` with `geometry_types` null).
@@ -588,27 +676,27 @@ QGIS layers, read-only.
   - `note`;
   - `noejagtighed_m` (`position_accuracy_m`);
   - with photos chosen: `antal_billeder`, and `foto_1`, `foto_2` and `foto_3`, links to the first
-    three photos at full size, in the order they were taken. QGIS's **Identify** tool (i) shows
-    them as links that open in the browser, so a photo is two clicks away without a join to
-    `billeder`;
+    three photos at full size, in the order they were taken. QGIS's **Identify** tool (i) shows them
+    as links that open in the browser, so a photo is two clicks away without a join to `billeder`;
   - `oprettet` and `opdateret` (device times, written as Danish local time);
   - `oprettet_af` and `opdateret_af` (the user's name from `users.user_display_name`, not the id).
 
   A typefelt whose key equals a standard column gets `_felt` added to its column name.
+
 - **Typefelter as columns:**
   - Column name: the typefelt's `key`, which is stable because typefelter are append-only. The
     `label` is set as the column's alias in the layer style, so QGIS shows Danish names.
   - Archived typefelter are included.
   - Column types follow the kind:
 
-    | Kind | Column type | Value |
-    |---|---|---|
-    | number | Real | the number |
-    | boolean | Boolean | true/false |
-    | date | Date | the date |
-    | text | Text | the text |
-    | select | Text | the option's **label** (import accepts label or value) |
-    | relation | Text | the target feltobservation's uuid |
+    | Kind     | Column type | Value                                                  |
+    | -------- | ----------- | ------------------------------------------------------ |
+    | number   | Real        | the number                                             |
+    | boolean  | Boolean     | true/false                                             |
+    | date     | Date        | the date                                               |
+    | text     | Text        | the text                                               |
+    | select   | Text        | the option's **label** (import accepts label or value) |
+    | relation | Text        | the target feltobservation's uuid                      |
 
 - **Ekstra felter** (`custom_fields` from import): one JSON text column, `ekstra_felter`.
 - **Feltgrupper:** one table without geometry per feltgruppe, e.g. `geologi`, shared by every type
@@ -617,9 +705,10 @@ QGIS layers, read-only.
   - `nr` (the row's place in the list, from 1);
   - then the group's own fields, by the same rules as typefelter.
 
-  A number field marked `increasing` (geologi's `bund_mut`) is the bottom of an interval, so a
-  `fra` column comes before it with the bottom of the row above (0 for the first row). For geologi
-  that gives `fra` and `bund_mut` as the layer's top and bottom in m u.t.
+  A number field marked `increasing` (geologi's `bund_mut`) is the bottom of an interval, so a `fra`
+  column comes before it with the bottom of the row above (0 for the first row). For geologi that
+  gives `fra` and `bund_mut` as the layer's top and bottom in m u.t.
+
 - **Photos:** a table without geometry, `billeder`, with these columns:
   - `observation_id`;
   - `note`;
@@ -630,6 +719,7 @@ QGIS layers, read-only.
   `/static/images` goes to CloudFront and needs no login, so QGIS can open the links. Photos are not
   embedded, so the file stays small. Anyone with the file can open the photos; that is acceptable
   for internal use, but must be revisited before customers get the file.
+
 - **Projektlag:** one layer per projektlag in the projekt, named after the projektlag, with the
   file's own columns (the union of the keys in `properties`) and its Leaflet style translated.
 - **Styles:** the GeoPackage gets a `layer_styles` table with one default style (QML) per layer,
@@ -643,14 +733,14 @@ QGIS layers, read-only.
   - a **map tip** on every feltobservation layer (decided 2026-11-24).
 
   In v1, points are coloured circles. Field's icons can come later, embedded as SVG.
-- **Map tip** (QGIS shows it when the mouse rests on a feature, once **Show Map Tips** is
-  on). It is HTML with QGIS expressions, stored in the layer's style, so it works without a
-  plugin or a QGIS project:
+
+- **Map tip** (QGIS shows it when the mouse rests on a feature, once **Show Map Tips** is on). It is
+  HTML with QGIS expressions, stored in the layer's style, so it works without a plugin or a QGIS
+  project:
   - the type's name, and the `labelField` value if there is one ("Fosforprøve · P1");
-  - every filled-in typefelt and the note, as label–value. Empty fields are left out, booleans
-    show Ja/Nej, dates dd-MM-yyyy. Relations are left out, since a uuid means nothing to a reader;
-  - when photos are chosen and the feltobservation has any: "Billeder: 3 · åbn med Identificér
-    (i)".
+  - every filled-in typefelt and the note, as label–value. Empty fields are left out, booleans show
+    Ja/Nej, dates dd-MM-yyyy. Relations are left out, since a uuid means nothing to a reader;
+  - when photos are chosen and the feltobservation has any: "Billeder: 3 · åbn med Identificér (i)".
 
   **QGIS 4 draws map tips with QTextBrowser** (tested 2026-11-24 in QGIS 4.0.2), not a browser
   engine. That decides the design:
@@ -663,13 +753,14 @@ QGIS layers, read-only.
   Embedding thumbnails was dropped: fetching hundreds of them through the image proxy for every
   export is too slow. Photos are opened from the Identify tool instead. A plugin could later cache
   photos locally and show them, since QTextBrowser can show local files.
+
 - **Om filen:** a table without geometry, `om_filen`, with one row:
   - projekt number and title;
   - when it was built (`hentet`);
   - number of feltobservationer;
   - the highest `version` in the data;
-  - the choice it was made with: `valgte_typer` (schema_keys, or "alle"), `valgte_projektlag`
-    (ids, or "alle") and `billeder`.
+  - the choice it was made with: `valgte_typer` (schema_keys, or "alle"), `valgte_projektlag` (ids,
+    or "alle") and `billeder`.
 
   The plugin can later compare that `version` with the server to see whether the file is out of
   date.
@@ -683,9 +774,9 @@ QGIS layers, read-only.
     `feltobservationer_<project_no>_<date>.gpkg`.
   - A projekt without feltobservationer still gives a file, with only `om_filen` and any projektlag.
   - **Selection** (decided 2026-11-24): `types` (schema_keys) and `project_layers` (ids), each
-    comma-separated, and `images` (true/false). A missing list means everything, an empty one
-    means none. Whole types only, never a style variant: a file with half a type is easy to misread
-    later. A type's feltgrupper come with it.
+    comma-separated, and `images` (true/false). A missing list means everything, an empty one means
+    none. Whole types only, never a style variant: a file with half a type is easy to misread later.
+    A type's feltgrupper come with it.
 - Later, for the plugin, the same function writes `s3://…/<project_no>.gpkg` some minutes after the
   projekt's last change, and an endpoint hands out the pre-signed URL. The plugin's login is not
   decided: an OAuth/OIDC browser login if calypso-auth can offer it, otherwise a personal access
@@ -694,14 +785,14 @@ QGIS layers, read-only.
 ### Field
 
 - **Hent som GeoPackage** is a download icon in the top bar, next to **Importér fil**
-  (`ExportButton.tsx`, `api/useExportGeoPackage.ts`). Like import, it is shown on desktop only:
-  the file is for QGIS.
+  (`ExportButton.tsx`, `api/useExportGeoPackage.ts`). Like import, it is shown on desktop only: the
+  file is for QGIS.
 - It works on the projekt chosen in the projekt field. With no projekt chosen it is disabled, and
   its tooltip says to choose one.
 - It opens **Hent som GeoPackage** (`ExportDialog.tsx`), grouped like the signaturforklaring and
   with the same swatches and tri-state group checkboxes:
-  - **Feltobservationer:** the types in the projekt with their counts, and the feltgrupper that
-    come along ("Med Geologi").
+  - **Feltobservationer:** the types in the projekt with their counts, and the feltgrupper that come
+    along ("Med Geologi").
   - **Projektlag:** the projekt's projektlag. They are often not relevant in QGIS.
   - **Andet:** **Billeder** (the billeder table, the foto columns and the photo count in the map
     tip).
@@ -712,8 +803,8 @@ QGIS layers, read-only.
   file is saved.
 - The file comes from the server, so feltobservationer that are not overført are not in it. The
   dialog warns how many of the chosen types' feltobservationer that applies to.
-- Offline, or when the server refuses, the download fails at once with the app's usual error
-  toast. It is never queued like a registrering (`networkMode: 'always'`).
+- Offline, or when the server refuses, the download fails at once with the app's usual error toast.
+  It is never queued like a registrering (`networkMode: 'always'`).
 
 ### Not now
 
@@ -730,14 +821,15 @@ QGIS layers, read-only.
   - a report of rejected rows.
 
   Not worth it now: colleagues mainly need to view, and new points go through import.
+
 - Published views for GC2 and Explorer, and distribution to customers or other data platforms.
 - Embedded photos and Field's icons in the styles.
 
 ### Status (2026-11-24)
 
-- **Endpoint built** in `python_api` (`app/field_observation/export.py`, route in `router.py`),
-  with tests that build a file from sample data. Geometry goes out as 2D (`ST_Force2D`); Z values
-  are dropped. The data is read in one REPEATABLE READ snapshot with the import's 60 s
+- **Endpoint built** in `python_api` (`app/field_observation/export.py`, route in `router.py`), with
+  tests that build a file from sample data. Geometry goes out as 2D (`ST_Force2D`); Z values are
+  dropped. The data is read in one REPEATABLE READ snapshot with the import's 60 s
   `statement_timeout`.
 - **Checked in QGIS 4.0.2** (headless, on a sample file):
   - every table opens;
@@ -753,18 +845,18 @@ QGIS layers, read-only.
 
 ### Still to verify
 
-- That the `billeder` table's image field shows the thumbnail in QGIS 4's feature form. Its
-  widget is set up, but QGIS 4 may not load web images there either.
+- That the `billeder` table's image field shows the thumbnail in QGIS 4's feature form. Its widget
+  is set up, but QGIS 4 may not load web images there either.
 - How long building takes for the largest projekt.
 - The layer order when all layers are added at once (points should lie above lines and flader).
 
 ## Known PoC limitations
 
-- ~~The pull cursor can skip a row whose transaction commits late with a lower `version`.~~
-  Fixed 2026-11-16: each write stores its transaction id (`change_xid`), and `/changes` returns
-  the rows whose transaction became visible between the previous pull's snapshot and the current
-  one (`pg_visible_in_snapshot`), paged by version within that window. The cursor is opaque to
-  the device (`app/field_observation/changes.py`).
+- ~~The pull cursor can skip a row whose transaction commits late with a lower `version`.~~ Fixed
+  2026-11-16: each write stores its transaction id (`change_xid`), and `/changes` returns the rows
+  whose transaction became visible between the previous pull's snapshot and the current one
+  (`pg_visible_in_snapshot`), paged by version within that window. The cursor is opaque to the
+  device (`app/field_observation/changes.py`).
 - ~~`/sync` writes one row at a time (two queries per row).~~ Fixed 2026-11-16: checks run in
   Python, then each table is written in one statement and read back in one query. If the batch
   statement fails as a whole, the rows are written one by one, so only the bad row is refused.
@@ -796,6 +888,10 @@ Changes from the plan, made while building and testing the PoC:
 - **Bug fixed during testing:** with raw `text()` SQL, asyncpg neither encodes Python dicts to jsonb
   nor decodes json columns. The API now sends JSON as text with `CAST(... AS jsonb)` and decodes
   `geom`, `properties` and `custom_fields` on the way out.
-- **Field feedback (2026-11-19):** on a phone or tablet, Rediger has **Tag billede** (`capture="environment"`, opens the camera; Android 14+'s photo picker has no camera) next to **Vælg billede**. Projektlag are fetched again on every forced overførsel run (app open, **Overfør nu**) and, on automatic runs, once they are older than 5 minutes; before, a new projektlag only showed after a reload.
+- **Field feedback (2026-11-19):** on a phone or tablet, Rediger has **Tag billede**
+  (`capture="environment"`, opens the camera; Android 14+'s photo picker has no camera) next to
+  **Vælg billede**. Projektlag are fetched again on every forced overførsel run (app open, **Overfør
+  nu**) and, on automatic runs, once they are older than 5 minutes; before, a new projektlag only
+  showed after a reload.
 - **Not yet tested in the app:** the throttling and pause/resume scenario, two users and LWW, and
   the full demo sequence above.

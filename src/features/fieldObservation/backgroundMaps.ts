@@ -2,14 +2,14 @@ import {queryOptions, useQuery} from '@tanstack/react-query';
 import axios from 'axios';
 import L from 'leaflet';
 
-import {useDataforsyningenToken} from '~/features/fieldObservation/api/useDataforsyningenToken';
+import {useDatafordelerToken} from '~/features/fieldObservation/api/useDatafordelerToken';
 import {createLuftfotoLayer} from '~/features/fieldObservation/offlineTiles';
 import {createDefaultLayer} from '~/features/map/mapConsts';
 import {queryKeys} from '~/helpers/queryKeyFactoryHelper';
 
 /**
  * Background maps for /observation: the newest luftfoto (downloadable for offline use), Field's
- * own map, and Dataforsyningen's ortofoto with every year. Explorer's vector style map is left out.
+ * own map, and Datafordeler's ortofoto with every year. Explorer's vector style map is left out.
  * Explorer has no endpoint for these yet, so the ortofoto setup is copied from
  * calypso-explorer client/src/hooks/useOrtoFoto.ts and components/mapExport/baseLayer.ts.
  */
@@ -19,15 +19,15 @@ export const BACKGROUND_MAPS: {id: BackgroundMapId; title: string}[] = [
   // The default: the newest ortofoto as tiles that can be downloaded for offline use.
   {id: 'luftfoto', title: 'Luftfoto (kan hentes offline)'},
   {id: 'field', title: 'Kort (Field)'},
-  {id: 'ortofoto', title: 'Ortofoto, alle årgange (Dataforsyningen)'},
+  {id: 'ortofoto', title: 'Ortofoto, alle årgange (Datafordeler)'},
 ];
 
 export const isBackgroundMapId = (id: unknown): id is BackgroundMapId =>
   BACKGROUND_MAPS.some((map) => map.id === id);
 
-const ORTOFOTO_WMS_URL = 'https://api.dataforsyningen.dk/orto_foraar_DAF';
+const ORTOFOTO_WMS_URL = 'https://wms.datafordeler.dk/GeoDanmarkOrto/orto_foraar/1.0.0/WMS';
 
-/** `token` is Dataforsyningen's key, or null until it has loaded. */
+/** `token` is Datafordeler's key, or null until it has loaded. */
 export const createBackgroundLayer = (
   id: BackgroundMapId,
   ortofotoYear: number | null,
@@ -48,7 +48,7 @@ export const createBackgroundLayer = (
         attribution: '&copy; SDFI / GeoDanmark',
         maxZoom: 22,
         // Extra options are sent as WMS parameters.
-        token,
+        apikey: token,
       } as L.WMSOptions);
     default:
       return createDefaultLayer();
@@ -61,7 +61,7 @@ const ortofotoYearsQueryOptions = (token: string | null) =>
     queryKey: queryKeys.ortofotoYears(),
     queryFn: async () => {
       const {data} = await axios.get<string>(ORTOFOTO_WMS_URL, {
-        params: {service: 'WMS', request: 'GetCapabilities', token},
+        params: {service: 'WMS', request: 'GetCapabilities', apikey: token},
         responseType: 'text',
         timeout: 20_000,
       });
@@ -78,7 +78,7 @@ const ortofotoYearsQueryOptions = (token: string | null) =>
   });
 
 export const useOrtofotoYears = (enabled: boolean) => {
-  const token = useDataforsyningenToken();
+  const token = useDatafordelerToken();
   const options = ortofotoYearsQueryOptions(token);
   return useQuery({...options, enabled: enabled && options.enabled});
 };

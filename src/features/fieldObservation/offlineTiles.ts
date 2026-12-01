@@ -14,21 +14,21 @@ import type {TileInfo, TileLayerOffline} from 'leaflet.offline';
 
 /**
  * SPIKE: Luftfoto (the newest spring ortofoto) as tiles that can be downloaded for an area
- * and shown offline. Uses Dataforsyningen's web mercator WMTS, not the per-year WMS, because
+ * and shown offline. Uses Datafordeler's web mercator WMTS, not the per-year WMS, because
  * fixed tiles can be stored and reused; arbitrary WMS images cannot.
  * Tiles are stored in IndexedDB by leaflet.offline (database "leaflet.offline").
  */
 
 /**
  * Tile url without the token. Filled in, it is also the tile's storage key, so stored tiles
- * survive a new token. The token (see useDataforsyningenToken) is added only when fetching.
+ * survive a new token. The token (see useDatafordelerToken) is added only when fetching.
  */
 const LUFTFOTO_URL =
-  'https://api.dataforsyningen.dk/orto_foraar_webm_DAF?service=WMTS&request=GetTile' +
+  'https://wmts.datafordeler.dk/GeoDanmarkOrto/orto_foraar_webm/1.0.0/WMTS?service=WMTS&request=GetTile' +
   '&version=1.0.0&layer=orto_foraar_webm&style=default&format=image/jpeg' +
   '&tilematrixset=DFD_GoogleMapsCompatible&tilematrix={z}&tilerow={y}&tilecol={x}';
 
-const withToken = (url: string, token: string) => `${url}&token=${encodeURIComponent(token)}`;
+const withToken = (url: string, token: string) => `${url}&apikey=${encodeURIComponent(token)}`;
 
 /** The WMTS has levels 0–20; above that Leaflet scales level 20 up. */
 const NATIVE_MAX_ZOOM = 20;
