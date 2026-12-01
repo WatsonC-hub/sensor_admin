@@ -10,6 +10,7 @@ import {
 import React, {useEffect, useRef, useState} from 'react';
 
 import Button from '~/components/Button';
+import {useDatafordelerToken} from '~/features/fieldObservation/api/useDatafordelerToken';
 import {
   clearStoredTiles,
   detailPreview,
@@ -59,14 +60,16 @@ const DetailCard = ({
   plan,
   option,
   isView,
+  token,
 }: {
   plan: DownloadPlan;
   option: DetailOption;
   isView: boolean;
+  token: string;
 }) => {
   const tooBig = option.tiles > MAX_TILES;
   const referenceZoom = plan.options.at(-1)?.maxZoom ?? option.maxZoom;
-  const preview = detailPreview(option.maxZoom, referenceZoom, FRAME);
+  const preview = detailPreview(option.maxZoom, referenceZoom, FRAME, token);
   return (
     <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5}}>
       <Box
@@ -117,6 +120,7 @@ const DetailCard = ({
  */
 const OfflineArea = ({getMapView}: {getMapView: () => MapView | null}) => {
   const online = useOnlineStatus();
+  const token = useDatafordelerToken();
   const [step, setStep] = useState<Step>({kind: 'idle'});
   const [storage, setStorage] = useState<Storage | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -135,8 +139,8 @@ const OfflineArea = ({getMapView}: {getMapView: () => MapView | null}) => {
     setStep({kind: 'planned', plan, maxZoom: plan.defaultMaxZoom});
   };
 
-  const start = async (plan: DownloadPlan, maxZoom: number) => {
-    const tiles = planTiles(plan, maxZoom);
+  const start = async (plan: DownloadPlan, maxZoom: number, token: string) => {
+    const tiles = planTiles(plan, maxZoom, token);
     const controller = new AbortController();
     abortRef.current = controller;
     const persisted = await requestPersistentStorage();
@@ -178,7 +182,7 @@ const OfflineArea = ({getMapView}: {getMapView: () => MapView | null}) => {
           bttype="primary"
           size="small"
           startIcon={<DownloadIcon />}
-          disabled={!online}
+          disabled={!online || !token}
           onClick={plan}
         >
           Hent det viste område
@@ -219,7 +223,14 @@ const OfflineArea = ({getMapView}: {getMapView: () => MapView | null}) => {
                     '&&.Mui-selected': {borderColor: 'primary.main', borderWidth: 2, p: '3px'},
                   }}
                 >
-                  <DetailCard plan={step.plan} option={option} isView={index === 0} />
+                  {token && (
+                    <DetailCard
+                      plan={step.plan}
+                      option={option}
+                      isView={index === 0}
+                      token={token}
+                    />
+                  )}
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
@@ -230,7 +241,12 @@ const OfflineArea = ({getMapView}: {getMapView: () => MapView | null}) => {
               </Typography>
             )}
             <Box sx={{display: 'flex', gap: 1}}>
-              <Button bttype="primary" size="small" onClick={() => start(step.plan, step.maxZoom)}>
+              <Button
+                bttype="primary"
+                size="small"
+                disabled={!token}
+                onClick={() => token && start(step.plan, step.maxZoom, token)}
+              >
                 Hent
               </Button>
               <Button bttype="tertiary" size="small" onClick={() => setStep({kind: 'idle'})}>
