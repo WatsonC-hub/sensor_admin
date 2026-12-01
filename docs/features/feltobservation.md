@@ -52,6 +52,13 @@ it is done or decided.
   current GPS position with the photo attached, and opens Rediger so the user only writes a note and
   presses **Gem**. Open questions: which type (always `generel`, or the last used), and what to do
   when the GPS accuracy is poor.
+- **Context menu with Google Maps.** Field people browse feltobservationer to see where to go and
+  find a place to park, then have to look it up again in Google Maps. Right click / long press on
+  the map (and on a feltobservation) opens a context menu with **Google Maps** (directions to that
+  point). Field's servicering map already has this: `defaultContextmenuItems` in
+  `src/features/map/components/useMap.ts` (leaflet-contextmenu, link
+  `https://www.google.com/maps/search/?api=1&query=lat,lng`), so reuse it on `/observation`'s map.
+  For a line or flade, use the clicked point.
 
 **Bugs**
 
@@ -60,6 +67,20 @@ it is done or decided.
       `identifier`, but it lacks the geometry suffix and QGIS seems to name the layer by table.
       Check what QGIS 4 reads, and set a readable name there (identifier with "- punkt/linje/flade",
       and/or the layer name in `layer_styles`).
+- [ ] **Refresh in servicering sometimes opens Feltobservationer.** On start at `/`,
+      `useRestoreLastMode` (`src/features/fieldObservation/appMode.ts`) redirects to
+      `/observation` when the remembered mode in `localStorage` is `feltobservationer`. Servicering's
+      URL is always `/`, so every refresh is a "start". Two likely causes (not reproduced):
+      - the mode is shared by all tabs and the installed PWA: `/observation` open anywhere saves
+        `feltobservationer`, and a refresh of servicering in another tab follows it;
+      - only the `⋮` switcher saves `servicering` again. Leaving `/observation` by back, the logo or
+        the URL keeps `feltobservationer`. The PWA's "Field" shortcut (`/field` → catch-all → `/`)
+        probably redirects too.
+
+      Proposed fix: keep the tab's current mode in `sessionStorage` as well (survives a refresh,
+      private to the tab) and prefer it on refresh; use `localStorage` only on a fresh app open;
+      save `servicering` when servicering mounts, as ObservationPage does for its mode; make the
+      "Field" shortcut open servicering explicitly.
 
 **To verify**
 
