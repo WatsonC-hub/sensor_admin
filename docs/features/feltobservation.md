@@ -107,11 +107,20 @@ it is done or decided.
 - Large shared context data (matrikler for a whole kommune); partly answered by the vector GIS layer
   spike
 
-**Later** (see Distribution → Not now)
+**Bigger decisions** (to make before building; see Distribution → Not now)
 
-- QGIS plugin that logs in and fetches the GeoPackage via a pre-signed S3 URL
-- Editing from QGIS (geodiff)
-- Published views for GC2 and Explorer; distribution to customers and other platforms
+- **How we work going forward.** Many requirements and ideas come from how colleagues work today
+  (QGIS-centred). Now that this app exists, step back and decide the workflow we want: which work
+  happens in Field, which in QGIS, and how data moves between them. Waiting on this:
+  - a QGIS plugin that logs in and fetches the GeoPackage via a pre-signed S3 URL;
+  - editing from QGIS (geodiff).
+- **Publishing data to customers, with authorization we control.** How feltobservationer are shown
+  to customers and other platforms while we decide who sees what, since some information must not
+  be public. Waiting on this: published views for GC2 and Explorer, and distribution to customers
+  and other platforms.
+
+**Later**
+
 - Embedded photos and Field's icons in the QGIS styles
 
 ## Goal
