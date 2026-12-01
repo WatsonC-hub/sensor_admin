@@ -10,7 +10,7 @@ import {
 import React, {useEffect, useRef, useState} from 'react';
 
 import Button from '~/components/Button';
-import {useDataforsyningenToken} from '~/features/fieldObservation/api/useDataforsyningenToken';
+import {useDatafordelerToken} from '~/features/fieldObservation/api/useDatafordelerToken';
 import {
   clearStoredTiles,
   detailPreview,
@@ -120,7 +120,7 @@ const DetailCard = ({
  */
 const OfflineArea = ({getMapView}: {getMapView: () => MapView | null}) => {
   const online = useOnlineStatus();
-  const token = useDataforsyningenToken();
+  const token = useDatafordelerToken();
   const [step, setStep] = useState<Step>({kind: 'idle'});
   const [storage, setStorage] = useState<Storage | null>(null);
   const abortRef = useRef<AbortController | null>(null);

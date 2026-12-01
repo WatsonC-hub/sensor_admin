@@ -6,7 +6,7 @@ import {Box} from '@mui/material';
 import L from 'leaflet';
 import React, {useEffect, useMemo, useRef} from 'react';
 
-import {useDataforsyningenToken} from '~/features/fieldObservation/api/useDataforsyningenToken';
+import {useDatafordelerToken} from '~/features/fieldObservation/api/useDatafordelerToken';
 import {gisLayerWmsUrl} from '~/features/fieldObservation/api/useGisLayers';
 import {createBackgroundLayer} from '~/features/fieldObservation/backgroundMaps';
 import {BadgeMarker} from '~/features/fieldObservation/badgeCanvas';
@@ -202,7 +202,7 @@ const ObservationMap = ({
   onSelect,
   onReady,
 }: Props) => {
-  const dataforsyningenToken = useDataforsyningenToken();
+  const datafordelerToken = useDatafordelerToken();
   const projectGroupRef = useRef<L.LayerGroup | null>(null);
   const headingMarkerRef = useRef<L.Marker | null>(null);
   const fixRef = useRef<{latlng: L.LatLng; accuracy: number} | null>(null);
@@ -423,11 +423,11 @@ const ObservationMap = ({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    const layer = createBackgroundLayer(background, ortofotoYear, dataforsyningenToken).addTo(map);
+    const layer = createBackgroundLayer(background, ortofotoYear, datafordelerToken).addTo(map);
     return () => {
       layer.remove();
     };
-  }, [background, ortofotoYear, dataforsyningenToken]);
+  }, [background, ortofotoYear, datafordelerToken]);
 
   // A GIS layer stored as vector data for the projekt is drawn from the device, not as WMS.
   const vectorIds = useMemo(() => vectorLayers.map((layer) => layer.layer_id), [vectorLayers]);
