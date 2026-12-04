@@ -37,7 +37,7 @@ function ImageCard({image, deleteMutation, handleEdit, mobileSize}: ImageCardPro
   const [isLoaded, setIsLoaded] = useState(false);
 
   const isLocation = loc_id !== undefined;
-  const disabled =
+  const enabled =
     (location_permissions === 'edit' && isLocation) ||
     (boreholeno !== undefined && permissions?.borehole_plantids?.boreholenos?.includes(boreholeno));
 
@@ -114,7 +114,7 @@ function ImageCard({image, deleteMutation, handleEdit, mobileSize}: ImageCardPro
       {(image.loc_id || image.boreholeno) && (
         <CardActions sx={{display: 'flex', justifyContent: 'end'}}>
           <Button
-            disabled={deleteMutation.isPending || !disabled}
+            disabled={deleteMutation.isPending || !enabled}
             onClick={() => setDialogOpen(true)}
             size="small"
             bttype="tertiary"
@@ -142,7 +142,7 @@ function ImageCard({image, deleteMutation, handleEdit, mobileSize}: ImageCardPro
             )}
           </Button>
           <Button
-            disabled={deleteMutation.isPending || !disabled}
+            disabled={deleteMutation.isPending || !enabled}
             onClick={() => handleEdit(image)}
             size="small"
             bttype="primary"

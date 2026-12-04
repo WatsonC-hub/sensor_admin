@@ -25,10 +25,15 @@ import ConfigAlert from './ConfigAlert';
 
 import type {APIError} from '~/queryClient';
 
+// The unit stores the sample interval in a single byte (max 255), so larger values wrap
+// around (e.g. 360 becomes 105). 240 is the largest whole number of hours that fits.
+const MAX_SAMPLE_INTERVAL = 240;
+
 const ConfigurationSchema = z.object({
   sampleInterval: z
     .number({message: 'Måleinterval er påkrævet'})
     .min(1, 'Måleinterval skal være mindst 1 minut')
+    .max(MAX_SAMPLE_INTERVAL, `Måleinterval må højst være ${MAX_SAMPLE_INTERVAL} minutter`)
     .optional(),
   sendInterval: z
     .number({message: 'Sendeinterval er påkrævet'})
@@ -263,6 +268,7 @@ const UnitMeasurementConfig = () => {
               startAdornment: <InputAdornment position="start">hvert</InputAdornment>,
               endAdornment: <InputAdornment position="start">minut</InputAdornment>,
             },
+            htmlInput: {min: 1, max: MAX_SAMPLE_INTERVAL},
           }}
         />
 
