@@ -105,11 +105,17 @@ const deleteUnitMutation = (ts_id: number) =>
     },
   });
 
+// Setting up udstyr is a besøg, which can change a lokation's ending on a tur.
 const postUnitMutation = () =>
   useMutation({
     ...unitPostOptions,
     meta: {
-      invalidates: [queryKeys.AvailableUnits.all(), ['udstyr'], ['metadata']],
+      invalidates: [
+        queryKeys.AvailableUnits.all(),
+        ['udstyr'],
+        ['metadata'],
+        queryKeys.Itineraries.all(),
+      ],
     },
   });
 
@@ -117,7 +123,12 @@ const postUnitBatchMutation = () =>
   useMutation({
     ...unitBatchPostOptions,
     meta: {
-      invalidates: [queryKeys.AvailableUnits.all(), ['udstyr'], ['metadata']],
+      invalidates: [
+        queryKeys.AvailableUnits.all(),
+        ['udstyr'],
+        ['metadata'],
+        queryKeys.Itineraries.all(),
+      ],
     },
   });
 

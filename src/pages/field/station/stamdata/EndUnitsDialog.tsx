@@ -132,6 +132,8 @@ const EndUnitsDialog = ({open, onClose}: UnitDialogProps) => {
         queryKeys.AvailableUnits.all(),
         ['udstyr'],
         queryKeys.Timeseries.metadata(ts_id),
+        // A hjemtagning is a besøg, which can change a lokation's ending on a tur.
+        queryKeys.Itineraries.all(),
       ],
     },
   });
