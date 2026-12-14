@@ -24,6 +24,13 @@ The setup state of a tidsserie:
 **Lokationsstatus**:
 The state shown for a lokation on the map. It is the highest tidsseriestatus among its tidsserier, in the order Aktiv, Enkeltmåling, Ny opsætning, Inaktiv. One aktiv tidsserie makes the whole lokation aktiv.
 
+**Kort**:
+The map of lokationer and boringer in the field app, each shown with its lokationsstatus and what needs doing there. It can be filtered by lokationsstatus, notifikationer, opgaver (tildelt til mig, uplanlagte) and serviceansvar.
+_Avoid_: overblik
+
+**Fejlfri lokation**:
+An aktiv lokation with no notifikationer and no opgaver, not on a tur.
+
 **Tidsserie**:
 One measured data series at a lokation, for example water level or temperature.
 _Avoid_: station, timeseries
@@ -37,6 +44,9 @@ A short prefix followed by the tidsserietype name, shown after the lokationsnavn
 
 **Beregnet tidsserie**:
 A tidsserie derived from other data by a function, with no udstyr of its own.
+
+**QH-relation**:
+The relation between vandstand (H) and vandføring (Q) at a lokation, valid from a given date. A beregnet flow tidsserie uses it to turn vandstand into vandføring.
 
 **Måleenhed**:
 The physical unit of a tidsserie's values, for example cm or °C.
@@ -138,13 +148,20 @@ The projekt a lokation is given when it is created, before it has any udstyr.
 
 **Serviceansvar**:
 Who does the field work in a projekt: **Watsonc-service** or **Kundeservice**.
-_Avoid_: service
+_Avoid_: service, serviceres af
 
 **Gruppe**:
 A user-defined tag that collects lokationer across projekter. Grupper are used across Watsonc's apps, for example to make an alarm cover many lokationer.
 
 **Kontakt**:
 A person tied to a lokation or a projekt, with a **kontaktrolle** describing their role there.
+
+**Dataintegration**:
+A customer sending its own measurements into a projekt from another system, rather than from Watsonc's udstyr. Terminaler and udstyr it reports are created when they arrive.
+
+**API-nøgle**:
+The credential a dataintegration sends its data with. It belongs to one projekt and organisation.
+_Avoid_: nøgle (that is a physical key)
 
 ## Feltarbejde
 
@@ -188,11 +205,22 @@ _Avoid_: service interval, yearly controls
 How many days before a pejling is due it is flagged.
 
 **Tilsyn**:
-A recorded field visit to a tidsserie's udstyr, with a date and a comment, where a **batteriskift** and/or an **eftersyn** was done.
-_Avoid_: service, inspection
+The maintenance work done on a tidsserie's udstyr at the lokation, for example cleaning a disc, registered with a date and a comment. A **batteriskift** is registered the same way, alone or as a **tilsyn med batteriskift**.
+_Avoid_: eftersyn, service, inspection
+
+**Besøg**:
+Someone working at a lokation: a pejling, a tilsyn (with or without batteriskift), or an opsætning, udskiftning or hjemtagning of udstyr. A tilsyn counts even when nothing could be fixed (the key didn't fit, wasps in the box). Changing an opgave's status is not a besøg on its own, also when it leaves Feltarbejde: that is often done from the office.
+_Avoid_: visit
 
 **Måleinterval** / **Sendeinterval**:
 How often the udstyr measures, and how often it sends its data.
+
+**Batteristatus**:
+How much battery an udstyr has left and the estimated time until its next batteriskift. Udstyr on **faststrøm** (mains power) has none.
+
+**Udstyrskonfiguration**:
+Setting an udstyr's måleinterval and sendeinterval remotely, sent to its terminal.
+_Avoid_: konfiguration
 
 **Ressource**:
 Something needed when visiting a lokation, such as equipment, safety gear, hygiene items or a certificate.
@@ -222,7 +250,10 @@ _Avoid_: task
 Turning a notifikation into an oprettet opgave.
 
 **Opgavestatus**:
-The state of an oprettet opgave. Each status belongs to one category: ikke startet, startet or lukket. **Feltarbejde** is the status that puts an opgave out for field work.
+The state of an oprettet opgave. Each status belongs to one category:
+- **Ikke startet**: Åbent
+- **Startet**: **Feltarbejde** (out for field work), **Kontorarbejde**, **Afventer**, and for superbrugere **Afventer kunde** and **Til fakturering**
+- **Lukket**: **Færdiggjort** and **Aflyst**
 
 **Simpel opgave**:
 A notifikationsopgave for a single batteriskift or kontrolpejling notifikation.
@@ -244,29 +275,29 @@ A field trip with at most one ansvarlig and an optional name and date. Lokatione
 _Avoid_: trip, itinerary
 
 **Tilknytning**:
-One period a lokation is on a tur, from when it is added until it is besøgt, fjernet, frigivet or flettet ud. A lokation can have several tilknytninger to the same tur. How a tilknytning ended: **besøgt**, **fjernet**, **flyttet**, **frigivet** or **flettet ud**.
+One period a lokation is on a tur, from when it is added until it is besøgt, fjernet, frigivet or flettet ud. A lokation can have several tilknytninger to the same tur. How a tilknytning ended: **besøgt**, **fjernet**, **flyttet**, **frigivet** or **flettet ud**. A tilknytning that ended before Turhistorik without a recorded ending has **ukendt afslutning**.
 
 **Besøgt lokation**:
-A lokation whose tilknytning ended because work was done there during it: an opgave was lukket, or a pejling or tilsyn was made. A tilsyn counts even when nothing could be fixed (the key didn't fit, wasps in the box): someone was there. It stays on the tur, shown as done. This also holds when the lokation is removed from the tur or moved to another tur after the work was done. If the tilknytning ends without any work done, the lokation is **fjernet** instead. A lokation counts as besøgt on a tur if any of its tilknytninger to that tur ended besøgt, also when it was put on the tur again later and then moved or removed.
+A lokation that had a besøg while it was on the tur. It stays on the tur, shown as done, also when it is removed or moved afterwards. A besøg counts from the start of the minute the lokation was put on the tur, since a pejling's or tilsyn's time is saved to the whole minute, until an hour after the lokation left the tur, unless it was put on a tur again. A besøg earlier the same day, before the lokation was put on the tur, doesn't count. A lokation counts as besøgt on a tur if any of its tilknytninger to that tur ended besøgt.
 
 **Fjernet lokation**:
-A lokation that was taken off a tur, by hand or because its opgave left Feltarbejde without being lukket, with no work done there while it was on the tur.
+A lokation that left a tur without a besøg: taken off by hand, or because its last opgave left Feltarbejde.
 
 **Flyttet lokation**:
 A fjernet lokation that was put on another tur right after (within a few seconds), for example with "Flyt til". Worked out from the lokation's next tilknytning, not stored.
 
 **Frigivet lokation**:
-A lokation that was still on the tur when the tur was afsluttet by hand, and where no work was done while it was on the tur. If work was done (often a pejling while an opgave is still unfinished), it counts as besøgt instead. Either way its opgaver stay in Feltarbejde as uplanlagt feltarbejde.
+A lokation that was still on the tur when the tur was afsluttet by hand, without a besøg. If it had a besøg (often a pejling while an opgave is still unfinished), it counts as besøgt instead. Either way its opgaver stay in Feltarbejde as uplanlagt feltarbejde.
 
 **Afsluttet tur**:
 A tur that is finished and can no longer be changed. A tur is afsluttet by hand, or automatically when its last tilknytning ends and at least one lokation is besøgt. Ending a tur by hand **frigiver** its remaining lokationer: their opgaver stay in Feltarbejde as uplanlagt feltarbejde.
 _Avoid_: arkiveret tur
 
 **Afslutningsårsag**:
-Why a tur was afsluttet: manuel, automatisk, or flettet (merged into another tur; its open lokationer are **flettet ud** of it and **flettet ind** on the other tur). Worked out from the tilknytninger, not stored. Ture afsluttet before Turhistorik have ukendt årsag.
+Why a tur was afsluttet: manuel, automatisk, or flettet (merged into another tur; its open lokationer are **flettet ind** on the other tur, and leave this tur **flettet ud**, or besøgt if they had a besøg on it). Worked out from the tilknytninger, not stored. Ture afsluttet before Turhistorik have ukendt årsag.
 
 **Turforløb**:
-What happened on a tur: the opgaver lukket and the pejlinger and tilsyn made at its lokationer while they were on it, plus the lokationer that left without work. Shown oldest first, by day and by visit, with a summary per projekt on top (the projekt of the udstyr at the time, else the initialt projekt).
+What happened on a tur: the besøg at its lokationer while they were on it and the opgaver lukket, plus the lokationer that left without a besøg. Shown oldest first, by day and by besøg, with a summary per projekt on top (the projekt of the udstyr at the time, else the initialt projekt).
 _Avoid_: aktivitetslog, turlog
 
 **Turhistorik**:
@@ -298,9 +329,20 @@ _Avoid_: QA
 An automatic quality check configured on a tidsserie.
 _Avoid_: advarsel
 
+**Alarmniveau** / **Opmærksomhedsniveau**:
+A threshold of an algoritme: an upper or lower value the tidsserie is checked against. Crossing it raises a notifikation, which an alarm can send on. Not the same as an alarm.
+
+**Label**:
+A period of a tidsserie that an algoritme has marked with a **labeltype**, shown as a coloured band on the graph.
+_Avoid_: QA-label, markering
+
+**Genberegning**:
+Rebuilding a tidsserie's kvalitetssikrede data from its rådata with the current pejlinger, justeringer and algoritmer.
+_Avoid_: rerun QA, korrigering
+
 **Justering**:
 A manual adjustment made during kvalitetssikring. There are four kinds:
-- **Godkendelse** (approval of the data up to a given date; godkendt data is never changed by later korrektioner; _avoid_ kvalitetsstempel)
+- **Godkendelse** (approval of the data up to a given date; godkendt data is never changed by later korrektioner; _avoid_ kvalitetsstempel, QA håndteret)
 - **Fjernelse** (excluding data, either a time range or individual points)
 - **Valide værdier** (the allowed value range; _avoid_ grænseværdier, bounds)
 - **Springkorrektion** (correcting a level jump; only for tidsserier with parallelforskydning; _avoid_ niveaukorrektion)
@@ -388,4 +430,6 @@ Some UI text still uses words this glossary avoids. Fix it when the code is touc
 - "enhed" (should be udstyr)
 - "Sensor" as a column header, "IoT-stationer", "Enkeltmålestationer og pejleboringer" (station is banned)
 - "Tidsserie type" next to "Tidsserietype"
+- "Afsluttet" as the ending of a lokation on a tur (should be ukendt afslutning; afsluttet is for ture)
+- "Serviceres af: Kunde / WatsonC / Begge" in the map filter (should be Serviceansvar: Kundeservice / Watsonc-service)
 - "Kræver rettigheder for at se tidsserien" and "Data tilgængelighed kræver login" for the same setting (Kræver login)

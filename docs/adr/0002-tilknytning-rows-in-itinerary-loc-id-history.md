@@ -17,8 +17,8 @@ The view `itinerary_loc_id_relation` (the newest row per lokation, where `done` 
 
 ## Consequences
 
-- Rows are written twice: once to open and once to close. A row that is closed is never opened again. Adding the lokation again creates a new row.
-- Opgaver lukket, pejlinger and tilsyn are not stored on the tur. They are matched by lokation and time window (`timeofmeas`/`dato` between `created_at` and `ended_at`).
+- Rows are written twice: once to open and once to close. A row that is closed is never opened again. Its `end_event` can change once more, from fjernet or frigivet to besøgt, when a besøg (pejling, tilsyn, udstyr set up or taken home) is saved later that falls inside its window or the 1-hour buffer (forgotten pejling, offline sync). Adding the lokation again creates a new row.
+- Besøg (pejlinger, tilsyn, udstyr set up or taken home) and opgaver lukket are not stored on the tur. They are matched by lokation and time window (`timeofmeas`/`dato`/`unit_ts_history.startdate`/`enddate` between the start of the minute of `created_at`, since they are stored to the minute, and `ended_at`, plus a 1-hour buffer after `ended_at` that stops at the lokation's next tilknytning).
 - Rows from before this change have no `ended_at`/`end_event`, or only a guessed value, so the history of old ture is partial. The app doesn't flag it.
 - On old rows `done = true` is not proof of a visit. The old code set it whenever no opgave at the lokation was left in Feltarbejde, also when the last one was moved to Kontorarbejde or Afventer from the office. Ending a tur by hand didn't release its lokationer, so work weeks later could still set it. The backfill first read every old `done = true` as besøgt; rows where no work fell inside the tilknytning are corrected to fjernet or frigivet by a one-off script (November 2026). The Forløb window for an old row without `ended_at` stops at the lokation's next tilknytning or the end of the tur, whichever comes first.
 - Known loose ends in the rows without a tur, left alone for now (November 2026):

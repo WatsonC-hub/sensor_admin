@@ -60,6 +60,8 @@ export type Tilknytning = {
 export type MovedTo = {
   moved_to_itinerary_id: string | null;
   moved_to_itinerary_name: string | null;
+  /** The tur was merged into the other tur, rather than the lokation being moved. */
+  moved_by_merge: boolean;
 };
 
 type TurForloebEventBase = {
@@ -86,6 +88,9 @@ export type TurForloebEvent = TurForloebEventBase &
     | {type: 'pejling'; detail: null}
     /** detail: "batteriskift, tilsyn" */
     | {type: 'tilsyn'; detail: string}
+    /** Udstyr set up on, or taken home from, one tidsserie (one row per tidsserie). */
+    | {type: 'udstyr_opsat'; detail: null}
+    | {type: 'udstyr_hjemtaget'; detail: null}
     | {type: 'tur_afsluttet'; detail: null}
   );
 

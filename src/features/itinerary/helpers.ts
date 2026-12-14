@@ -61,7 +61,7 @@ export const tilknytningSlutLabel: Record<TilknytningSlut, string> = {
   besøgt: 'Besøgt',
   fjernet: 'Fjernet',
   frigivet: 'Frigivet',
-  flettet_ud: 'Flyttet til anden tur',
+  flettet_ud: 'Flettet ind i anden tur',
 };
 
 /**
@@ -83,10 +83,11 @@ export const progressLabel = (
     .filter(Boolean)
     .join(' · ');
 
-/** "Flyttet til <tur>" for a fjernet tilknytning that was moved, else null. */
+/** "Flyttet til <tur>" for a tilknytning that was moved, "Flettet ind i <tur>" for one
+ * whose tur was merged into another, else null. */
 export const movedLabel = (moved: MovedTo) =>
   moved.moved_to_itinerary_id
-    ? `Flyttet til ${moved.moved_to_itinerary_name ?? 'anden tur'}`
+    ? `${moved.moved_by_merge ? 'Flettet ind i' : 'Flyttet til'} ${moved.moved_to_itinerary_name ?? 'anden tur'}`
     : null;
 
 export const afslutningsaarsagLabel: Record<Afslutningsaarsag, string> = {
@@ -96,9 +97,12 @@ export const afslutningsaarsagLabel: Record<Afslutningsaarsag, string> = {
   ukendt: 'Ukendt årsag',
 };
 
-type WorkEvent = Extract<TurForloebEvent, {type: 'pejling' | 'tilsyn' | 'opgave_lukket'}>;
+type WorkEvent = Extract<
+  TurForloebEvent,
+  {type: 'pejling' | 'tilsyn' | 'udstyr_opsat' | 'udstyr_hjemtaget' | 'opgave_lukket'}
+>;
 
-/** One row inside a visit: all tilsyn, all pejlinger, or one closed opgave. */
+/** One row inside a visit: all tilsyn, all pejlinger, the udstyr, or one closed opgave. */
 export type VisitItem = {at: string; text: string};
 
 /** One line in the Turforløb. */
@@ -113,8 +117,7 @@ export type ForloebLine =
       items: VisitItem[];
     }
   | {kind: 'not_visited'; at: string; loc_id: number; loc_name: string; summary: string}
-  /** An opgave closed before anyone registered a pejling or tilsyn at the lokation on this
-   * tur, e.g. from the office. Shown on its own line so it isn't mistaken for a visit. */
+  /** An opgave closed before the lokation had a besøg on this tur, e.g. from the office. Shown on its own line so it isn't mistaken for a visit. */
   | {kind: 'without_visit'; at: string; loc_id: number; loc_name: string; summary: string};
 
 export type ForloebDay = {day: string; lines: ForloebLine[]};
@@ -127,6 +130,9 @@ export type ForloebProject = {
   locations: number;
   pejlinger: number;
   tilsyn: number;
+  /** Udstyr set up and taken home, counted per lokation and time, not per tidsserie. */
+  opsaetninger: number;
+  hjemtagninger: number;
   opgaver: number;
 };
 
@@ -137,7 +143,14 @@ export type Forloeb = {
 };
 
 const isWork = (event: TurForloebEvent): event is WorkEvent =>
-  event.type === 'pejling' || event.type === 'tilsyn' || event.type === 'opgave_lukket';
+  event.type === 'pejling' ||
+  event.type === 'tilsyn' ||
+  event.type === 'udstyr_opsat' ||
+  event.type === 'udstyr_hjemtaget' ||
+  event.type === 'opgave_lukket';
+
+/** A besøg: someone was at the lokation. A closed opgave alone isn't one. */
+const isBesoeg = (event: WorkEvent) => event.type !== 'opgave_lukket';
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -154,8 +167,9 @@ const untilLast = (events: WorkEvent[]) => {
 
 /**
  * The rows of one visit, in the order they happened: one row for the tilsyn ("Tilsyn,
- * batteriskift"), one row for all pejlinger ("5 pejlinger, til 10:50"), and one row per
- * closed opgave ("Sender ikke færdiggjort"). Each row shows the time of its first
+ * batteriskift"), one row for all pejlinger ("5 pejlinger, til 10:50"), one row for the
+ * udstyr ("Udstyr opsat", "Udstyr hjemtaget", or "Udstyr udskiftet" when both), and one row
+ * per closed opgave ("Sender ikke færdiggjort"). Each row shows the time of its first
  * registration.
  */
 const visitItems = (events: WorkEvent[]): VisitItem[] => {
@@ -179,6 +193,19 @@ const visitItems = (events: WorkEvent[]): VisitItem[] => {
     });
   }
 
+  const opsat = events.filter((e) => e.type === 'udstyr_opsat');
+  const hjemtaget = events.filter((e) => e.type === 'udstyr_hjemtaget');
+  if (opsat.length > 0 || hjemtaget.length > 0) {
+    const udstyr = [...hjemtaget, ...opsat].sort((a, b) => a.at.localeCompare(b.at));
+    const text =
+      opsat.length > 0 && hjemtaget.length > 0
+        ? 'Udstyr udskiftet'
+        : opsat.length > 0
+          ? 'Udstyr opsat'
+          : 'Udstyr hjemtaget';
+    items.push({at: udstyr[0].at, text: text + untilLast(udstyr)});
+  }
+
   for (const event of events) {
     if (event.type !== 'opgave_lukket') continue;
     // detail is "<opgave name>: <status name>"; the name itself may contain ": ".
@@ -198,6 +225,8 @@ const visitItems = (events: WorkEvent[]): VisitItem[] => {
 const summarizeProjects = (work: WorkEvent[]): ForloebProject[] => {
   const projects = new Map<string | null, ForloebProject>();
   const locIds = new Map<string | null, Set<number | null>>();
+  // An udstyr change touches one row per tidsserie; count it once per lokation and time.
+  const udstyrSeen = new Set<string>();
   // work is oldest first, so projekter come out in the order they were first worked on.
   for (const event of work) {
     let project = projects.get(event.projectno);
@@ -209,6 +238,8 @@ const summarizeProjects = (work: WorkEvent[]): ForloebProject[] => {
         locations: 0,
         pejlinger: 0,
         tilsyn: 0,
+        opsaetninger: 0,
+        hjemtagninger: 0,
         opgaver: 0,
       };
       projects.set(event.projectno, project);
@@ -219,7 +250,14 @@ const summarizeProjects = (work: WorkEvent[]): ForloebProject[] => {
     project.locations = seen.size;
     if (event.type === 'pejling') project.pejlinger++;
     else if (event.type === 'tilsyn') project.tilsyn++;
-    else project.opgaver++;
+    else if (event.type === 'opgave_lukket') project.opgaver++;
+    else {
+      const key = `${event.projectno}|${event.loc_id}|${event.type}|${event.at}`;
+      if (udstyrSeen.has(key)) continue;
+      udstyrSeen.add(key);
+      if (event.type === 'udstyr_opsat') project.opsaetninger++;
+      else project.hjemtagninger++;
+    }
   }
   return [...projects.values()];
 };
@@ -227,9 +265,10 @@ const summarizeProjects = (work: WorkEvent[]): ForloebProject[] => {
 /**
  * Turns the raw Turforløb into a timeline, oldest first: by day, then one entry per visit.
  * A visit is the work registered at the same lokation in a row, with nothing at another
- * lokation in between; it lists the projekter the work was for. Only a pejling or tilsyn
- * shows someone was there. Opgaver closed before anyone registered one at the lokation on
- * this tur (since its tilknytning started; often closed from the office) get a line each,
+ * lokation in between; it lists the projekter the work was for. Only a besøg (pejling,
+ * tilsyn or udstyr set up or taken home) shows someone was there. Opgaver closed before the
+ * lokation had a besøg on this tur (since its tilknytning started; often closed from the
+ * office) get a line each,
  * marked "uden besøg på turen", instead of a visit. After a visit on the tur, closings are
  * a normal entry however much later they come, since they finish that visit's work. We
  * can't tell where an opgave was closed, only whether the lokation had been visited.
@@ -239,10 +278,10 @@ const summarizeProjects = (work: WorkEvent[]): ForloebProject[] => {
  */
 export const buildForloeb = (events: TurForloebEvent[]): Forloeb => {
   const work = events.filter(isWork);
-  const isFieldWork = (e: WorkEvent) => e.type === 'pejling' || e.type === 'tilsyn';
-  const visitedLocIds = new Set(work.filter(isFieldWork).map((e) => e.loc_id));
-  // Lokationer with a pejling or tilsyn since their current tilknytning started.
-  const visitedOnTur = new Set<number>();
+  const visitedLocIds = new Set(work.filter(isBesoeg).map((e) => e.loc_id));
+  // Lokationer with a besøg since their current tilknytning started, and when the last one
+  // was made.
+  const visitedOnTur = new Map<number, string>();
   // The last tilknytning event per lokation. A lokation that was removed and added again
   // is still on the tur, so only its final removal counts.
   const lastLinkEvent = new Map<number, TurForloebEvent>();
@@ -260,7 +299,7 @@ export const buildForloeb = (events: TurForloebEvent[]): Forloeb => {
   let visit = null as {loc_id: number; loc_name: string; at: string; events: WorkEvent[]} | null;
 
   const closeVisit = () => {
-    if (visit && currentDay && !visit.events.some(isFieldWork) && !visitedOnTur.has(visit.loc_id)) {
+    if (visit && currentDay && !visit.events.some(isBesoeg) && !visitedOnTur.has(visit.loc_id)) {
       // Only opgaver closed, and nobody has been at the lokation on this tur yet.
       for (const item of visitItems(visit.events)) {
         currentDay.lines.push({
@@ -301,9 +340,18 @@ export const buildForloeb = (events: TurForloebEvent[]): Forloeb => {
     }
 
     if (event.type === 'tilknytning_start' && event.loc_id !== null) {
-      // A new tilknytning: visits on an earlier one don't count for it.
-      if (visit?.loc_id === event.loc_id) closeVisit();
-      visitedOnTur.delete(event.loc_id);
+      // A new tilknytning: visits on an earlier one don't count for it. Besøg are often
+      // stored to the minute, so like the backend (work_start) they count from the start of
+      // the minute it started: a pejling saved as 10:15:00 for a lokation
+      // added 10:15:40 belongs to this tilknytning, and its visit goes on.
+      const lastFieldWork = visitedOnTur.get(event.loc_id);
+      if (
+        lastFieldWork === undefined ||
+        dayjs(lastFieldWork).isBefore(dayjs(event.at).startOf('minute'))
+      ) {
+        if (visit?.loc_id === event.loc_id) closeVisit();
+        visitedOnTur.delete(event.loc_id);
+      }
     }
 
     if (isWork(event) && event.loc_id !== null) {
@@ -311,7 +359,7 @@ export const buildForloeb = (events: TurForloebEvent[]): Forloeb => {
         closeVisit();
         visit = {loc_id: event.loc_id, loc_name: event.loc_name ?? '', at: event.at, events: []};
       }
-      if (isFieldWork(event)) visitedOnTur.add(event.loc_id);
+      if (isBesoeg(event)) visitedOnTur.set(event.loc_id, event.at);
       visit.events.push(event);
       continue;
     }

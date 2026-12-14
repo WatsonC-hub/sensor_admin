@@ -109,6 +109,8 @@ const ProjectSummary = ({projects}: {projects: ForloebProject[]}) => (
               plural(project.locations, 'lokation', 'lokationer'),
               plural(project.pejlinger, 'pejling', 'pejlinger'),
               plural(project.tilsyn, 'tilsyn', 'tilsyn'),
+              plural(project.opsaetninger, 'opsætning', 'opsætninger'),
+              plural(project.hjemtagninger, 'hjemtagning', 'hjemtagninger'),
               plural(project.opgaver, 'opgave lukket', 'opgaver lukket'),
             ]
               .filter(Boolean)

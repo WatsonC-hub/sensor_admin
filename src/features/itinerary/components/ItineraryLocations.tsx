@@ -52,8 +52,15 @@ const endLabel = (link: Tilknytning) =>
 const ItineraryLocationRow = ({location, dim}: {location: LocationOnTur; dim: boolean}) => {
   const {location: openLocation} = useNavigationFunctions();
   const {latest, visit, open, besoegt} = location;
-  // Visited, then put on the tur again and moved or removed without work.
-  const laterLabel = besoegt && visit !== latest ? endLabel(latest) : null;
+  // Visited, then put on the tur again and moved or removed without work; or visited and
+  // then flettet into another tur with the rest of this tur (the merge keeps it besøgt).
+  const laterLabel = !besoegt
+    ? null
+    : visit !== latest
+      ? endLabel(latest)
+      : latest.moved_by_merge
+        ? movedLabel(latest)
+        : null;
   const later = laterLabel && laterLabel.charAt(0).toLowerCase() + laterLabel.slice(1);
 
   return (
