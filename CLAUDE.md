@@ -24,7 +24,7 @@ A React + TypeScript app that Watsonc uses to manage environmental monitoring st
 | Handling | `action`: `DO_NOTHING`, `CLOSE_UNIT`, `CLOSE_SENSOR`, `CLOSE_ALL_UNITS`, `CLOSE_UNIT_INVOICE`, `CLOSE_INVOICE_ADD_INVENTORY` |
 | Overført fakturering | `inherit_invoice` |
 | Terminal-ID | `terminal_id` |
-| Tidsseriestatus / Lokationsstatus | backend flags `not_serviced`, `inactive_new`, `in_service` (combined in `src/features/notifications/Utils.tsx`) |
+| Tidsseriestatus / Lokationsstatus | `setup_status` from the backend (`SetupStatusEnum` in `src/features/notifications/consts.ts`) |
 | Anlæg | `plantid`, `plantname` |
 | Pejlestatus | `BoreHoleFlagEnum` |
 | Projektejer | `org_id_owner`; drives `can_edit` on opgaver |

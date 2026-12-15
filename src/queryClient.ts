@@ -102,6 +102,7 @@ const queryClient = new QueryClient({
             if (matchQuery({queryKey: ['borehole_map']}, query)) return true;
             if (matchQuery({queryKey: ['timeseries_status']}, query)) return true;
             if (matchQuery({queryKey: ['all_tasks']}, query)) return true;
+            if (matchQuery({queryKey: queryKeys.Itineraries.allCollections()}, query)) return true;
 
             return false;
           },

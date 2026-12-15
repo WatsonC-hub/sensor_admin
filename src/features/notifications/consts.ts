@@ -89,6 +89,21 @@ export const sensorColors: Record<
   },
 };
 
+// The backend views set these. A lokation gets the highest one among its tidsserier, listed here from lowest to highest.
+export enum SetupStatusEnum {
+  INACTIVE = 'inactive',
+  NEW_SETUP = 'new_setup',
+  SINGLE_MEASUREMENT = 'single_measurement',
+  ACTIVE = 'active',
+}
+
+export const setupStatusColors: Record<SetupStatusEnum, string> = {
+  [SetupStatusEnum.INACTIVE]: sensorColors[NotificationEnum.INACTIVE].color,
+  [SetupStatusEnum.NEW_SETUP]: sensorColors[NotificationEnum.NO_UNIT].color,
+  [SetupStatusEnum.SINGLE_MEASUREMENT]: sensorColors[FlagEnum.OK].color,
+  [SetupStatusEnum.ACTIVE]: sensorColors[FlagEnum.OK].color,
+};
+
 export const getMaxColor = (colors: string[]) => {
   const colorOrder: Record<string, number> = {};
 

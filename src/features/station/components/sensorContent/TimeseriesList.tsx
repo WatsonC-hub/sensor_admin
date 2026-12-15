@@ -214,9 +214,7 @@ const TimeseriesList = () => {
                 iconDetails={{
                   notification_id: timeseries.notification_id,
                   flag: timeseries.flag,
-                  not_serviced: timeseries.not_serviced,
-                  inactive_new: timeseries.inactive,
-                  in_service: timeseries.in_service,
+                  setup_status: timeseries.setup_status,
                 }}
               />
               <Typography

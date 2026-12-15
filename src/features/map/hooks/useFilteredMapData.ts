@@ -3,6 +3,7 @@ import {useAtomValue} from 'jotai';
 import {useMemo, useState} from 'react';
 
 import {useUser} from '~/features/auth/useUser';
+import {SetupStatusEnum} from '~/features/notifications/consts';
 import {useTaskState} from '~/features/tasks/api/useTaskState';
 import {isEmptyObject} from '~/helpers/guardHelper';
 import {useBoreholeMap} from '~/hooks/query/useBoreholeMap';
@@ -49,7 +50,13 @@ const filterSensor = (data: MapOverview, showService: Filter['showService']) => 
   );
 };
 
-const showElement = (elem: MapOverview, filter: Filter, tasks: Task[], user_id: string) => {
+const showElement = (
+  elem: MapOverview,
+  filter: Filter,
+  tasks: Task[],
+  user_id: string,
+  simpleTaskPermission: boolean
+) => {
   if (filter.locationFilter.length === locationFilterOptions.length) return true;
 
   const isUpcoming = elem.due_date?.isBefore(dayjs().add(1, 'month')) || elem.due_date === null;
@@ -58,20 +65,18 @@ const showElement = (elem: MapOverview, filter: Filter, tasks: Task[], user_id: 
     (elem.notification_ids === null || elem.notification_ids?.length === 0) &&
     !elem.has_task &&
     !elem.itinerary_id &&
-    !elem.not_serviced &&
-    !elem.inactive_new;
+    elem.setup_status === SetupStatusEnum.ACTIVE;
 
-  const isInService = elem.in_service && elem.inactive_new;
+  const isInService = elem.setup_status === SetupStatusEnum.SINGLE_MEASUREMENT;
 
   // Der er opgaver som ikke har en dato. Det gør at lokationen ikke vises eftersom vi viser lokationer med due_date 1 måned frem.
   const hasNotifications =
     (elem.notification_ids && elem.notification_ids.length > 0) || (elem.has_task && isUpcoming);
 
   // De Ovenstående opgaver vises dog under inaktive fordi lokationen er inaktiv.
-  const isInactive = elem.inactive_new && !elem.not_serviced && !elem.in_service;
+  const isInactive = elem.setup_status === SetupStatusEnum.INACTIVE;
 
-  const isNewInstallation =
-    elem.not_serviced && elem.inactive_new && !elem.in_service && !elem.has_task;
+  const isNewInstallation = elem.setup_status === SetupStatusEnum.NEW_SETUP && !elem.has_task;
 
   const filtered_tasks = tasks?.filter((task) => task.loc_id === elem.loc_id);
 
@@ -82,7 +87,8 @@ const showElement = (elem: MapOverview, filter: Filter, tasks: Task[], user_id: 
       (task.status_category === 'unstarted' && isUpcoming) ||
       (task.status_id !== 2 &&
         task.status_category !== 'unstarted' &&
-        (task.due_date == null || task.assigned_to === null))
+        // Without opgaverettighed assigned_to is always null, so it says nothing about the opgave.
+        (task.due_date == null || (simpleTaskPermission && task.assigned_to === null)))
   );
 
   const not_handled_field_tasks = filtered_tasks?.some(
@@ -131,7 +137,8 @@ const filterData = (
   data: (MapOverview | BoreholeMapData)[],
   filter: Filter,
   user_id: string,
-  tasks: Array<Task> | undefined
+  tasks: Array<Task> | undefined,
+  simpleTaskPermission: boolean
 ) => {
   let filteredData = data;
   const hasGroupFilter = filter.groups?.length > 0;
@@ -159,7 +166,9 @@ const filterData = (
     }
 
     if (hasNoFilter && hasLocId) {
-      showElem = showElem && showElement(elem as MapOverview, filter, tasks ?? [], user_id);
+      showElem =
+        showElem &&
+        showElement(elem as MapOverview, filter, tasks ?? [], user_id, simpleTaskPermission);
     }
 
     if (hasNotificationFilter) {
@@ -202,7 +211,7 @@ export const useFilteredMapData = () => {
   const {data: mapData} = useMapOverview({
     select: mapSelect,
   });
-  const {user_id} = useUser();
+  const {user_id, simpleTaskPermission} = useUser();
   const assignedToListFilter = useAtomValue(assignedToAtom);
   const {data: boreholeMapdata} = useBoreholeMap();
   const [extraData, setExtraData] = useState<MapOverview | BoreholeMapData | null>(null);
@@ -222,10 +231,11 @@ export const useFilteredMapData = () => {
       searchAcrossAll(data, filters.freeText ?? ''),
       filters,
       user_id,
-      tasks
+      tasks,
+      simpleTaskPermission
     );
     return [...filteredData, ...(extraData ? [extraData] : [])];
-  }, [data, filters, extraData, user_id]);
+  }, [data, filters, extraData, user_id, simpleTaskPermission]);
 
   const listFilteredData = useMemo(() => {
     let filteredList = mapFilteredData;

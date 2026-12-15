@@ -7,6 +7,7 @@ import {useCallback, useState} from 'react';
 
 import Button from '~/components/Button';
 import {useUser} from '~/features/auth/useUser';
+import {SetupStatusEnum} from '~/features/notifications/consts';
 import LocationInfo from '~/features/station/components/sensorContent/LocationInfo';
 import TaskHistoryList from '~/features/station/components/sensorContent/TaskHistoryList';
 import TaskList from '~/features/station/components/sensorContent/TaskList';
@@ -41,9 +42,7 @@ const SensorContent = () => {
 
   const enableDragToTrip =
     tasks?.some((task) => task.loc_id === loc_id && task.status_id == StatusEnum.FIELD) ||
-    (location?.not_serviced == true &&
-      location?.inactive_new == true &&
-      location?.in_service == false);
+    location?.setup_status === SetupStatusEnum.NEW_SETUP;
 
   const {ref, handleRef} = useDraggable({
     id: 'location' + loc_id,

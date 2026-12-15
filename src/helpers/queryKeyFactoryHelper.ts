@@ -91,6 +91,7 @@ export const queryKeys = {
     byId: (itinerary_id: string | null) => ['tasks', 'itineraries', itinerary_id] as const,
     itineraryTasks: (itinerary_id: string | undefined) =>
       ['tasks', itinerary_id, 'itineraries'] as const,
+    allCollections: () => ['tasks', 'collection'] as const,
     itineraryCollection: (itinerary_id: string | null) =>
       ['tasks', 'collection', itinerary_id, 'itineraries'] as const,
     history: (filters: {assigned_to: string | null; search: string}) =>

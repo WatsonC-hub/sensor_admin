@@ -15,11 +15,11 @@ The kind of site a lokation is, for example boring, vandløb, sø or våd natur.
 The name of a lokation. For a lokation of lokationstype "Boring" it is the DGU nummer followed by " - " and a suffix, for example a local number.
 
 **Tidsseriestatus**:
-The setup state of a tidsserie:
+The setup state of a tidsserie. Every tidsserie has exactly one:
 - **Aktiv** (it has udstyr)
-- **Enkeltmåling** (a kontrolhyppighed is set, but there is no udstyr, or it has been hjemtaget; _avoid_ enkeltmålestation, pejleboring)
-- **Ny opsætning** (it has never had udstyr and no kontrolhyppighed is set)
-- **Inaktiv** (its udstyr has been hjemtaget and no kontrolhyppighed is set)
+- **Enkeltmåling** (a kontrolhyppighed above 0 is set, but there is no udstyr, or it has been hjemtaget; _avoid_ enkeltmålestation, pejleboring)
+- **Ny opsætning** (it has never had udstyr and nobody has set a kontrolhyppighed, even if it has been pejlet)
+- **Inaktiv** (none of the above: its udstyr has been hjemtaget, the tidsserie has ended, or it has never had udstyr and its kontrolhyppighed is set to 0)
 
 **Lokationsstatus**:
 The state shown for a lokation on the map. It is the highest tidsseriestatus among its tidsserier, in the order Aktiv, Enkeltmåling, Ny opsætning, Inaktiv. One aktiv tidsserie makes the whole lokation aktiv.
@@ -243,7 +243,7 @@ A piece of work to be done at one tidsserie, and through it at its lokation. The
 - **Oprettet opgave**: created by hand or by konvertering. It has an opgavestatus, an ansvarlig and a forfaldsdato. It stays open until someone closes it, even if the notifikation it came from clears.
 - **Notifikationsopgave**: an open notifikation shown in the opgave lists. It has an alvorlighed and a løsningsfrist.
 
-Everyone with access to the lokation can see its opgaver, but only users in the projekt's ejer organisation (with avanceret opgaverettighed) can work with them. Opgaver with no ejer can be worked with by anyone with avanceret opgaverettighed. Superbrugere get no exception.
+Everyone with access to the lokation can see that it has opgaver (their name, tidsserietype and forfaldsdato), but opening one takes at least simpel opgaverettighed. Only users in the organisation that owns the opgave can change it; an opgave with no owner can be changed by anyone with simpel or avanceret opgaverettighed who can edit its tidsserie. While an opgave is on a tur, the tur's organisation owns it. Superbrugere get no exception.
 _Avoid_: task
 
 **Konvertering**:
@@ -415,7 +415,7 @@ A user whose organisation does its own field service. These users see Kundeservi
 Which features a user's organisation has:
 - **IoT-adgang** (tidsserier with udstyr)
 - **Pejleboringsadgang** (Jupiter boringer and their pejlinger)
-- **Opgaverettighed** (ingen; simpel, which can only view opgaver; or avanceret, which can work with them)
+- **Opgaverettighed** (ingen, which only shows that a lokation has opgaver; simpel, which can view, create, edit and delete opgaver but has no access to ture; or avanceret, which also gives access to ture)
 - **Kontakter**
 - **Nøgler**
 - **Ressourcer**
