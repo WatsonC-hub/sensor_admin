@@ -3,6 +3,7 @@ import {useAtomValue} from 'jotai';
 import {useMemo, useState} from 'react';
 
 import {useUser} from '~/features/auth/useUser';
+import {SetupStatusEnum} from '~/features/notifications/consts';
 import {useTaskState} from '~/features/tasks/api/useTaskState';
 import {isEmptyObject} from '~/helpers/guardHelper';
 import {useBoreholeMap} from '~/hooks/query/useBoreholeMap';
@@ -58,20 +59,18 @@ const showElement = (elem: MapOverview, filter: Filter, tasks: Task[], user_id: 
     (elem.notification_ids === null || elem.notification_ids?.length === 0) &&
     !elem.has_task &&
     !elem.itinerary_id &&
-    !elem.not_serviced &&
-    !elem.inactive_new;
+    elem.setup_status === SetupStatusEnum.ACTIVE;
 
-  const isInService = elem.in_service && elem.inactive_new;
+  const isInService = elem.setup_status === SetupStatusEnum.SINGLE_MEASUREMENT;
 
   // Der er opgaver som ikke har en dato. Det gør at lokationen ikke vises eftersom vi viser lokationer med due_date 1 måned frem.
   const hasNotifications =
     (elem.notification_ids && elem.notification_ids.length > 0) || (elem.has_task && isUpcoming);
 
   // De Ovenstående opgaver vises dog under inaktive fordi lokationen er inaktiv.
-  const isInactive = elem.inactive_new && !elem.not_serviced && !elem.in_service;
+  const isInactive = elem.setup_status === SetupStatusEnum.INACTIVE;
 
-  const isNewInstallation =
-    elem.not_serviced && elem.inactive_new && !elem.in_service && !elem.has_task;
+  const isNewInstallation = elem.setup_status === SetupStatusEnum.NEW_SETUP && !elem.has_task;
 
   const filtered_tasks = tasks?.filter((task) => task.loc_id === elem.loc_id);
 
@@ -159,8 +158,7 @@ const filterData = (
     }
 
     if (hasNoFilter && hasLocId) {
-      showElem =
-        showElem && showElement(elem as MapOverview, filter, tasks ?? [], user_id);
+      showElem = showElem && showElement(elem as MapOverview, filter, tasks ?? [], user_id);
     }
 
     if (hasNotificationFilter) {

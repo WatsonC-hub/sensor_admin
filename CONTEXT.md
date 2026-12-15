@@ -15,11 +15,11 @@ The kind of site a lokation is, for example boring, vandløb, sø or våd natur.
 The name of a lokation. For a lokation of lokationstype "Boring" it is the DGU nummer followed by " - " and a suffix, for example a local number.
 
 **Tidsseriestatus**:
-The setup state of a tidsserie:
+The setup state of a tidsserie. Every tidsserie has exactly one:
 - **Aktiv** (it has udstyr)
-- **Enkeltmåling** (a kontrolhyppighed is set, but there is no udstyr, or it has been hjemtaget; _avoid_ enkeltmålestation, pejleboring)
-- **Ny opsætning** (it has never had udstyr and no kontrolhyppighed is set)
-- **Inaktiv** (its udstyr has been hjemtaget and no kontrolhyppighed is set)
+- **Enkeltmåling** (a kontrolhyppighed above 0 is set, but there is no udstyr, or it has been hjemtaget; _avoid_ enkeltmålestation, pejleboring)
+- **Ny opsætning** (it has never had udstyr and nobody has set a kontrolhyppighed, even if it has been pejlet)
+- **Inaktiv** (none of the above: its udstyr has been hjemtaget, the tidsserie has ended, or it has never had udstyr and its kontrolhyppighed is set to 0)
 
 **Lokationsstatus**:
 The state shown for a lokation on the map. It is the highest tidsseriestatus among its tidsserier, in the order Aktiv, Enkeltmåling, Ny opsætning, Inaktiv. One aktiv tidsserie makes the whole lokation aktiv.

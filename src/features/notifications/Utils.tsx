@@ -1,6 +1,13 @@
 import dayjs from 'dayjs';
 
-import {BoreHoleFlagEnum, FlagEnum, NotificationEnum, boreholeColors, sensorColors} from './consts';
+import {
+  BoreHoleFlagEnum,
+  FlagEnum,
+  SetupStatusEnum,
+  boreholeColors,
+  sensorColors,
+  setupStatusColors,
+} from './consts';
 
 import type {NotificationIDEnum} from './consts';
 import type {BoreholeDetails, IconDetails} from './types';
@@ -51,19 +58,7 @@ export const getColor = (iconDetails: IconDetails) => {
       return sensorColors[FlagEnum.INFO].color;
     return sensorColors[FlagEnum.OK].color;
   }
-  if (
-    iconDetails?.not_serviced == true &&
-    iconDetails?.inactive_new == true &&
-    iconDetails?.in_service == false
-  )
-    return sensorColors[NotificationEnum.NO_UNIT].color; // Nyopsætning
-
-  if (
-    iconDetails.not_serviced === false &&
-    iconDetails?.inactive_new == true &&
-    iconDetails?.in_service == false
-  )
-    return sensorColors[NotificationEnum.INACTIVE].color; // Inaktiv
+  if (iconDetails?.setup_status) return setupStatusColors[iconDetails.setup_status];
 
   if (iconDetails?.color) return iconDetails.color;
   return sensorColors[FlagEnum.OK].color;
@@ -113,12 +108,12 @@ function getIcon(iconDetails: IconDetails, raw: boolean): string | JSX.Element {
       return rawIcons['default'];
     }
 
-    if (iconDetails.in_service && iconDetails.inactive_new) {
-      return rawIcons['borehole'];
-    }
-
     if (iconDetails.mapicontype === 'task') {
       return rawIcons['task'];
+    }
+
+    if (iconDetails.setup_status === SetupStatusEnum.SINGLE_MEASUREMENT) {
+      return rawIcons['borehole'];
     }
 
     if (iconDetails.flag == null && typeof iconDetails.itinerary_id == 'string') {
@@ -146,13 +141,13 @@ function getIcon(iconDetails: IconDetails, raw: boolean): string | JSX.Element {
       return <Component style={defaultStyling} viewBox="-4 -4 24 24" />;
     }
 
-    if (iconDetails.in_service && iconDetails.inactive_new) {
-      const Component = reactIcons['borehole'];
+    if (iconDetails.mapicontype === 'task') {
+      const Component = reactIcons['task'];
       return <Component style={defaultStyling} viewBox="0 0 24 24" />;
     }
 
-    if (iconDetails.mapicontype === 'task') {
-      const Component = reactIcons['task'];
+    if (iconDetails.setup_status === SetupStatusEnum.SINGLE_MEASUREMENT) {
+      const Component = reactIcons['borehole'];
       return <Component style={defaultStyling} viewBox="0 0 24 24" />;
     }
 

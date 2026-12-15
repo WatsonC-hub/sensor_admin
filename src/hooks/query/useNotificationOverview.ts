@@ -5,7 +5,7 @@ import {useUser} from '~/features/auth/useUser';
 import {queryKeys} from '~/helpers/queryKeyFactoryHelper';
 
 import type {Dayjs} from 'dayjs';
-import type {FlagEnum, NotificationIDEnum} from '~/features/notifications/consts';
+import type {FlagEnum, NotificationIDEnum, SetupStatusEnum} from '~/features/notifications/consts';
 import type {Group, QueryType} from '~/types';
 
 export interface MapOverview {
@@ -17,10 +17,7 @@ export interface MapOverview {
   parking_id: number | null;
   itinerary_id: string | null;
   no_unit: boolean;
-  not_serviced: boolean;
-  inactive: boolean;
-  inactive_new: boolean;
-  in_service: boolean;
+  setup_status: SetupStatusEnum;
   is_customer_service: boolean | null;
   projectno: string | null;
   has_task: boolean;
@@ -72,9 +69,7 @@ interface TimeseriesStatus {
   has_task: boolean;
   due_date: string | null;
   no_unit: boolean;
-  not_serviced: boolean;
-  inactive: boolean;
-  in_service: boolean;
+  setup_status: SetupStatusEnum;
   projectno: string | null;
   is_customer_service: boolean | null;
 }
