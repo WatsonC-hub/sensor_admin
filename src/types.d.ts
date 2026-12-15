@@ -455,6 +455,8 @@ export type LocationTasks = {
   tstype_name: string;
   link_name: Array<string>;
   ts_ids: Array<number>;
+  task_ids: Array<string>;
+  descriptions: Array<string | null>;
 };
 
 export type DataToShow = {

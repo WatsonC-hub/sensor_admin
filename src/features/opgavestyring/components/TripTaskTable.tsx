@@ -96,17 +96,21 @@ const TripTaskTable = ({tasks}: Props) => {
           }}
         >
           {row.original.link_name?.map((name, index) => (
-            <Link
-              key={name}
-              sx={{cursor: 'pointer'}}
-              onClick={() => {
-                station(row.original.ts_ids[index]);
-              }}
-            >
-              <Typography key={name} variant="body2">
-                {name}
-              </Typography>
-            </Link>
+            <Box key={row.original.task_ids?.[index] ?? name}>
+              <Link
+                sx={{cursor: 'pointer'}}
+                onClick={() => {
+                  station(row.original.ts_ids[index]);
+                }}
+              >
+                <Typography variant="body2">{name}</Typography>
+              </Link>
+              {row.original.descriptions?.[index] && (
+                <Typography variant="caption" sx={{display: 'block', whiteSpace: 'pre-line'}}>
+                  {row.original.descriptions[index]}
+                </Typography>
+              )}
+            </Box>
           ))}
         </Box>
       ),
