@@ -215,7 +215,7 @@ A piece of work to be done at one tidsserie, and through it at its lokation. The
 - **Oprettet opgave**: created by hand or by konvertering. It has an opgavestatus, an ansvarlig and a forfaldsdato. It stays open until someone closes it, even if the notifikation it came from clears.
 - **Notifikationsopgave**: an open notifikation shown in the opgave lists. It has an alvorlighed and a løsningsfrist.
 
-Everyone with access to the lokation can see its opgaver, but only users in the projekt's ejer organisation (with avanceret opgaverettighed) can work with them. Opgaver with no ejer can be worked with by anyone with avanceret opgaverettighed. Superbrugere get no exception.
+Everyone with access to the lokation can see that it has opgaver (their name, tidsserietype and forfaldsdato), but opening one takes at least simpel opgaverettighed. Only users in the organisation that owns the opgave can change it; an opgave with no owner can be changed by anyone with simpel or avanceret opgaverettighed who can edit its tidsserie. While an opgave is on a tur, the tur's organisation owns it. Superbrugere get no exception.
 _Avoid_: task
 
 **Konvertering**:
@@ -309,7 +309,7 @@ A user whose organisation does its own field service. These users see Kundeservi
 Which features a user's organisation has:
 - **IoT-adgang** (tidsserier with udstyr)
 - **Pejleboringsadgang** (Jupiter boringer and their pejlinger)
-- **Opgaverettighed** (ingen; simpel, which can only view opgaver; or avanceret, which can work with them)
+- **Opgaverettighed** (ingen, which only shows that a lokation has opgaver; simpel, which can view, create, edit and delete opgaver but has no access to ture; or avanceret, which also gives access to ture)
 - **Kontakter**
 - **Nøgler**
 - **Ressourcer**

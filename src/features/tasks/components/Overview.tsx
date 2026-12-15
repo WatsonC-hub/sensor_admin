@@ -268,7 +268,7 @@ const Overview = () => {
             key="taskinfo"
             priority={6}
             mobilePriority={9}
-            show={selectedTask !== null}
+            show={selectedTask !== null && simpleTaskPermission}
             minSize={1}
             onClose={() => setSelectedTask(null)}
             maxSize={2}

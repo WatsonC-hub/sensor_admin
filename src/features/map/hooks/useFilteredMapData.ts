@@ -50,7 +50,13 @@ const filterSensor = (data: MapOverview, showService: Filter['showService']) => 
   );
 };
 
-const showElement = (elem: MapOverview, filter: Filter, tasks: Task[], user_id: string) => {
+const showElement = (
+  elem: MapOverview,
+  filter: Filter,
+  tasks: Task[],
+  user_id: string,
+  simpleTaskPermission: boolean
+) => {
   if (filter.locationFilter.length === locationFilterOptions.length) return true;
 
   const isUpcoming = elem.due_date?.isBefore(dayjs().add(1, 'month')) || elem.due_date === null;
@@ -81,7 +87,8 @@ const showElement = (elem: MapOverview, filter: Filter, tasks: Task[], user_id: 
       (task.status_category === 'unstarted' && isUpcoming) ||
       (task.status_id !== 2 &&
         task.status_category !== 'unstarted' &&
-        (task.due_date == null || task.assigned_to === null))
+        // Without opgaverettighed assigned_to is always null, so it says nothing about the opgave.
+        (task.due_date == null || (simpleTaskPermission && task.assigned_to === null)))
   );
 
   const not_handled_field_tasks = filtered_tasks?.some(
@@ -130,7 +137,8 @@ const filterData = (
   data: (MapOverview | BoreholeMapData)[],
   filter: Filter,
   user_id: string,
-  tasks: Array<Task> | undefined
+  tasks: Array<Task> | undefined,
+  simpleTaskPermission: boolean
 ) => {
   let filteredData = data;
   const hasGroupFilter = filter.groups?.length > 0;
@@ -158,7 +166,9 @@ const filterData = (
     }
 
     if (hasNoFilter && hasLocId) {
-      showElem = showElem && showElement(elem as MapOverview, filter, tasks ?? [], user_id);
+      showElem =
+        showElem &&
+        showElement(elem as MapOverview, filter, tasks ?? [], user_id, simpleTaskPermission);
     }
 
     if (hasNotificationFilter) {
@@ -201,7 +211,7 @@ export const useFilteredMapData = () => {
   const {data: mapData} = useMapOverview({
     select: mapSelect,
   });
-  const {user_id} = useUser();
+  const {user_id, simpleTaskPermission} = useUser();
   const assignedToListFilter = useAtomValue(assignedToAtom);
   const {data: boreholeMapdata} = useBoreholeMap();
   const [extraData, setExtraData] = useState<MapOverview | BoreholeMapData | null>(null);
@@ -221,10 +231,11 @@ export const useFilteredMapData = () => {
       searchAcrossAll(data, filters.freeText ?? ''),
       filters,
       user_id,
-      tasks
+      tasks,
+      simpleTaskPermission
     );
     return [...filteredData, ...(extraData ? [extraData] : [])];
-  }, [data, filters, extraData, user_id]);
+  }, [data, filters, extraData, user_id, simpleTaskPermission]);
 
   const listFilteredData = useMemo(() => {
     let filteredList = mapFilteredData;

@@ -31,7 +31,7 @@ const LocationListItem = ({itemData, onClick}: Props) => {
   );
 
   const filteredTasks = tasks?.filter((task) => task.loc_id === itemData.loc_id);
-  const {superUser} = useUser();
+  const {superUser, simpleTaskPermission} = useUser();
 
   const {data: itinerary} = useItinerary(itemData.itinerary_id);
 
@@ -134,8 +134,11 @@ const LocationListItem = ({itemData, onClick}: Props) => {
                       }}
                     >
                       <Link
-                        underline="hover"
+                        underline={simpleTaskPermission ? 'hover' : 'none'}
+                        color={simpleTaskPermission ? 'primary' : 'textPrimary'}
                         onClick={(e) => {
+                          // Without opgaverettighed the click goes to the lokation instead.
+                          if (!simpleTaskPermission) return;
                           e.stopPropagation();
                           setSelectedTask(task.id);
                         }}
